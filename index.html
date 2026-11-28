@@ -26,7 +26,9 @@
             --paper-muted: #9c9273;
         }
 
-        * {
+        *,
+        *::before,
+        *::after {
             box-sizing: border-box;
         }
 
@@ -48,7 +50,10 @@
         }
 
         @media (prefers-reduced-motion: reduce) {
-            * {
+
+            *,
+            *::before,
+            *::after {
                 animation-duration: 0.01ms !important;
                 transition-duration: 0.01ms !important;
             }
@@ -81,7 +86,7 @@
         .masthead p {
             font-size: 14px;
             color: #a7b0c2;
-            max-width: 620px;
+            max-width: 660px;
             margin: 0 auto;
             line-height: 1.5;
         }
@@ -823,6 +828,79 @@
             line-height: 1.4;
         }
 
+        /* Scalping Quick-Reference Ladder Table */
+        .scalp-panel {
+            margin-top: 24px;
+            background: var(--paper);
+            color: var(--ink-text);
+            border-radius: 14px;
+            padding: 20px 24px;
+            box-shadow: 0 24px 60px -28px rgba(0, 0, 0, 0.6);
+        }
+
+        .scalp-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 14px;
+            border-bottom: 1.5px dashed var(--paper-line);
+            padding-bottom: 10px;
+        }
+
+        .scalp-head h3 {
+            font-family: 'Fraunces', serif;
+            font-size: 19px;
+            margin: 0;
+            color: var(--ink-text);
+        }
+
+        .scalp-meta {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            color: var(--muted);
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table.scalp-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11.5px;
+        }
+
+        table.scalp-table th {
+            text-align: left;
+            padding: 8px 10px;
+            font-size: 10px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--muted);
+            background: #e5dbc1;
+            border-bottom: 1.5px solid var(--paper-line);
+            white-space: nowrap;
+        }
+
+        table.scalp-table td {
+            padding: 7px 10px;
+            border-bottom: 1px solid rgba(201, 185, 143, 0.45);
+            color: var(--ink-text);
+            white-space: nowrap;
+        }
+
+        table.scalp-table tbody tr:hover {
+            background: rgba(21, 94, 77, 0.07);
+        }
+
+        table.scalp-table td.pos-highlight {
+            font-weight: 700;
+            color: var(--teal-deep);
+        }
+
         .hotkey-legend {
             display: flex;
             gap: 12px;
@@ -850,7 +928,7 @@
         <div class="eyebrow">Risk Desk · Advanced Sizing</div>
         <h1>Order Ticket</h1>
         <p>Precision sizing desk with partial scaled entries, individual tranche position sizing, dynamic target
-            allocations, and leverage caps.</p>
+            allocations, leverage caps, and instant scalping SL ladder.</p>
     </div>
 
     <div class="desk">
@@ -886,10 +964,11 @@
                     <div class="field">
                         <label for="capital">
                             Trading Capital
-                            <span class="badge-words" id="capitalWords">₹10k</span>
+                            <span class="badge-words" id="capitalWords">₹15k</span>
                         </label>
                         <div class="chip-group" id="capitalChips" style="margin-bottom:2px;">
-                            <button type="button" class="chip-btn active" data-cap="10000">10K</button>
+                            <button type="button" class="chip-btn" data-cap="10000">10K</button>
+                            <button type="button" class="chip-btn active" data-cap="15000">15K</button>
                             <button type="button" class="chip-btn" data-cap="50000">50K</button>
                             <button type="button" class="chip-btn" data-cap="100000">1L</button>
                             <button type="button" class="chip-btn" data-cap="200000">2L</button>
@@ -898,7 +977,7 @@
                         </div>
                         <div class="input-row">
                             <span class="prefix">₹</span>
-                            <input type="text" id="capital" placeholder="10,000" inputmode="numeric">
+                            <input type="text" id="capital" placeholder="15,000" inputmode="numeric">
                         </div>
                     </div>
 
@@ -909,11 +988,12 @@
                             <button type="button" class="chip-btn" data-rate="85">₹85</button>
                             <button type="button" class="chip-btn" data-rate="90">₹90</button>
                             <button type="button" class="chip-btn active" data-rate="102">₹102</button>
+                            <button type="button" class="chip-btn" data-rate="106">₹106</button>
                             <button type="button" class="chip-btn" data-rate="custom">Custom</button>
                         </div>
                         <div class="input-row custom-rate hidden" id="customRateRow">
                             <span class="prefix">₹</span>
-                            <input type="number" id="customRate" placeholder="e.g. 89.5" min="0" step="0.01"
+                            <input type="number" id="customRate" placeholder="e.g. 104.5" min="0" step="0.01"
                                 inputmode="decimal">
                             <span class="suffix">/ $1</span>
                         </div>
@@ -921,17 +1001,17 @@
 
                     <!-- Risk Percentage Field -->
                     <div class="field full">
-                        <label>Risk Per Trade <span class="hint" id="riskPctLabel">0.90%</span></label>
+                        <label>Risk Per Trade <span class="hint" id="riskPctLabel">1.00%</span></label>
                         <div class="chip-group" id="riskChips" style="margin-bottom:6px;">
                             <button type="button" class="chip-btn" data-risk="0.5">0.5% (Alt+1)</button>
-                            <button type="button" class="chip-btn active" data-risk="0.9">0.9% (Alt+2)</button>
-                            <button type="button" class="chip-btn" data-risk="1.0">1.0% (Alt+3)</button>
+                            <button type="button" class="chip-btn" data-risk="0.9">0.9% (Alt+2)</button>
+                            <button type="button" class="chip-btn active" data-risk="1.0">1.0% (Alt+3)</button>
                             <button type="button" class="chip-btn" data-risk="1.4">1.4% (Alt+4)</button>
                             <button type="button" class="chip-btn" data-risk="1.9">1.90%</button>
                             <button type="button" class="chip-btn" data-risk="2.0">2.0%</button>
                         </div>
                         <div class="slider-row">
-                            <input type="range" id="riskPct" min="0.1" max="10" step="0.05" value="0.9">
+                            <input type="range" id="riskPct" min="0.1" max="10" step="0.05" value="1.0">
                         </div>
                     </div>
 
@@ -1204,7 +1284,7 @@
                     <div class="result-card" id="maxSafeLevCard">
                         <div class="rc-label">Max Safe Leverage</div>
                         <div class="rc-value" id="maxSafeLevVal">—</div>
-                        <div class="rc-sub" id="maxSafeLevSub">with liq buffer</div>
+                        <div class="rc-sub" id="maxSafeLevSub">capped at 60× w/ buffer</div>
                     </div>
                 </div>
 
@@ -1213,7 +1293,7 @@
                     <div class="gauge-track">
                         <div class="gauge-fill" id="gaugeFill"></div>
                     </div>
-                    <div class="gauge-label" id="gaugeText">0.90%</div>
+                    <div class="gauge-label" id="gaugeText">1.00%</div>
                 </div>
 
                 <div>
@@ -1226,6 +1306,31 @@
                 </div>
             </div>
 
+        </div>
+
+        <!-- SCALPING QUICK-REFERENCE LADDER (0.1% to 5.0% SL) -->
+        <div class="scalp-panel">
+            <div class="scalp-head">
+                <h3>Scalp Stop-Loss Ladder (0.1% – 5.0%)</h3>
+                <div class="scalp-meta" id="scalpLadderMeta">
+                    Cap: ₹15,000 · Risk: 1.00% (₹150 / $1.47) · Rate: ₹102/$1
+                </div>
+            </div>
+            <div class="table-wrap">
+                <table class="scalp-table">
+                    <thead>
+                        <tr>
+                            <th>SL %</th>
+                            <th>Risk (INR)</th>
+                            <th>Risk (USD)</th>
+                            <th>Position Size (INR)</th>
+                            <th>Position Size (USD)</th>
+                            <th>Capital Lev</th>
+                        </tr>
+                    </thead>
+                    <tbody id="scalpLadderBody"></tbody>
+                </table>
+            </div>
         </div>
     </div>
 
@@ -1306,6 +1411,8 @@
             const posPctEl = document.getElementById('posPct');
             const maxSafeLevVal = document.getElementById('maxSafeLevVal');
             const maxSafeLevSub = document.getElementById('maxSafeLevSub');
+            const scalpLadderBody = document.getElementById('scalpLadderBody');
+            const scalpLadderMeta = document.getElementById('scalpLadderMeta');
             const btnCopy = document.getElementById('btnCopy');
 
             // State
@@ -1313,6 +1420,8 @@
             let currentDirection = 'LONG';
             let currentMode = 'price';
             let lastCalculatedState = {};
+
+            const SCALP_SL_STEPS = [0.1, 0.2, 0.3, 0.5, 0.75, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0];
 
             function fmtInr(n) {
                 if (!isFinite(n) || isNaN(n)) n = 0;
@@ -1348,6 +1457,32 @@
                 capitalChips.forEach(btn => {
                     btn.classList.toggle('active', parseFloat(btn.dataset.cap) === currentVal);
                 });
+            }
+
+            function updateScalpLadder(capital, riskPct, rate) {
+                const baseRiskInr = capital * (riskPct / 100);
+                const baseRiskUsd = rate > 0 ? baseRiskInr / rate : 0;
+
+                scalpLadderMeta.textContent =
+                    `Cap: ${fmtInr(capital)} · Risk: ${riskPct.toFixed(2)}% (${fmtInr(baseRiskInr)} / ${fmtUsd(baseRiskUsd)}) · Rate: ₹${rate}/$1`;
+
+                const rowsHtml = SCALP_SL_STEPS.map(sl => {
+                    const posInr = sl > 0 ? baseRiskInr / (sl / 100) : 0;
+                    const posUsd = rate > 0 ? posInr / rate : 0;
+                    const lev = capital > 0 ? posInr / capital : 0;
+                    return `
+                        <tr>
+                            <td><strong>${sl.toFixed(sl < 1 ? 2 : 1)}%</strong></td>
+                            <td>${fmtInr(baseRiskInr)}</td>
+                            <td>${fmtUsd(baseRiskUsd)}</td>
+                            <td class="pos-highlight">${fmtInr(posInr)}</td>
+                            <td class="pos-highlight">${fmtUsd(posUsd)}</td>
+                            <td>${lev.toFixed(2)}×</td>
+                        </tr>
+                    `;
+                }).join('');
+
+                scalpLadderBody.innerHTML = rowsHtml;
             }
 
             capitalEl.addEventListener('input', () => {
@@ -1495,6 +1630,7 @@
                 const deductFees = includeFeesEl.checked;
 
                 riskPctLabel.textContent = riskPct.toFixed(2) + '%';
+                updateScalpLadder(capital, riskPct, rate);
 
                 const riskAmountInr = capital * (riskPct / 100);
                 const riskAmountUsd = rate > 0 ? riskAmountInr / rate : 0;
@@ -1660,14 +1796,14 @@
                     document.getElementById('rrVal').textContent = '1 : —';
                 }
 
-                const capitalUsd = rate > 0 ? capital / rate : 0;
                 const posPctOfCapital = capital > 0 ? (positionInr / capital) * 100 : 0;
                 const effectiveLev = capital > 0 ? (positionInr / capital) : 0;
 
+                // Safer leverage cap: buffer SL by 1.45x + 0.4%, capped at 60x
                 let maxSafeLev = 0;
+                const liqBufferPct = (effectiveSlPct * 1.45) + 0.4;
                 if (effectiveSlPct > 0 && isValidTrade) {
-                    const bufferedSlPct = (effectiveSlPct * 1.30) + 0.5;
-                    maxSafeLev = Math.max(1, Math.min(100, Math.floor(100 / bufferedSlPct)));
+                    maxSafeLev = Math.max(1, Math.min(60, Math.floor(100 / liqBufferPct)));
                 }
 
                 // Results Updates
@@ -1697,7 +1833,7 @@
 
                 if (maxSafeLev > 0 && isValidTrade) {
                     maxSafeLevVal.textContent = `≤ ${maxSafeLev}×`;
-                    maxSafeLevSub.textContent = `Liq @ ~${(effectiveSlPct * 1.30).toFixed(2)}% past entry`;
+                    maxSafeLevSub.textContent = `Buffer ~${liqBufferPct.toFixed(2)}% (cap 60×)`;
                 } else {
                     maxSafeLevVal.textContent = '—';
                     maxSafeLevSub.textContent = 'set stop-loss';
@@ -1825,9 +1961,9 @@
                 el.addEventListener('input', calculate);
             });
 
-            // Initial defaults
-            capitalEl.value = '10,000';
-            capitalWordsEl.textContent = formatIndianWords(10000);
+            // Initial defaults: ₹15,000 capital, 1.0% risk
+            capitalEl.value = '15,000';
+            capitalWordsEl.textContent = formatIndianWords(15000);
             entry1PriceEl.value = 0.7388;
             entry2PriceEl.value = 0.7320;
             entry3PriceEl.value = 0.7290;
