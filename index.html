@@ -1,19 +1,41 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Order Ticket — Position Size Calculator</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AlphaLog — Trading Journal &amp; Position Size Calculator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link
-        href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500&family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700&family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap"
         rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        accent: '#3b82f6',
+                        win: '#10b981',
+                        loss: '#ef4444'
+                    }
+                }
+            }
+        };
+    </script>
     <style>
         :root {
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --border: #e2e8f0;
+            --text: #0f172a;
+            --muted: #64748b;
+            --grid: rgba(15, 23, 42, 0.08);
+            /* Order Ticket Calculator tokens */
             --ink: #0b1220;
             --ink-2: #141f33;
-            --ink-line: rgba(230, 222, 199, 0.12);
             --paper: #f2ead8;
             --paper-2: #e9dfc7;
             --paper-line: #c9b98f;
@@ -22,137 +44,163 @@
             --red: #b23a2e;
             --gold: #a97c2f;
             --ink-text: #1c1710;
-            --muted: #7a715c;
+            --calc-muted: #7a715c;
             --paper-muted: #9c9273;
         }
 
-        *,
-        *::before,
-        *::after {
-            box-sizing: border-box;
-        }
-
-        html,
-        body {
-            margin: 0;
-            padding: 0;
+        html.dark {
+            --bg: #0b0e14;
+            --card: #131722;
+            --border: #232a3b;
+            --text: #e2e8f0;
+            --muted: #94a3b8;
+            --grid: rgba(255, 255, 255, 0.06);
         }
 
         body {
-            background:
-                radial-gradient(ellipse 900px 500px at 15% -10%, #16233b 0%, transparent 60%),
-                radial-gradient(ellipse 700px 500px at 100% 110%, #101c30 0%, transparent 55%),
-                var(--ink);
-            color: var(--paper);
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: Inter, system-ui, -apple-system, sans-serif;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        .surface-bg {
+            background-color: var(--bg);
+        }
+
+        .surface-card {
+            background-color: var(--card);
+            border-color: var(--border);
+        }
+
+        .surface-border {
+            border-color: var(--border);
+        }
+
+        .text-muted {
+            color: var(--muted);
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 4px;
+        }
+
+        .tab-btn.active {
+            background-color: rgba(59, 130, 246, 0.16);
+            color: var(--text);
+            border-color: #3b82f6;
+        }
+
+        .cal-btn.active,
+        .eq-filter.active,
+        .q-btn.active {
+            background-color: #3b82f6;
+            color: #ffffff;
+        }
+
+        /* ==================== SCOPED ORDER TICKET CALCULATOR ==================== */
+        .calc-scope {
             font-family: 'Inter', sans-serif;
-            min-height: 100vh;
-            padding: 32px 20px 80px;
         }
 
-        @media (prefers-reduced-motion: reduce) {
-
-            *,
-            *::before,
-            *::after {
-                animation-duration: 0.01ms !important;
-                transition-duration: 0.01ms !important;
-            }
-        }
-
-        .masthead {
+        .calc-scope .masthead {
             max-width: 1200px;
-            margin: 0 auto 24px;
+            margin: 0 auto 20px;
             text-align: center;
         }
 
-        .masthead .eyebrow {
+        .calc-scope .masthead .eyebrow {
             font-family: 'JetBrains Mono', monospace;
             font-size: 11px;
             letter-spacing: 0.28em;
             text-transform: uppercase;
             color: var(--gold);
-            margin-bottom: 8px;
+            margin-bottom: 6px;
         }
 
-        .masthead h1 {
+        .calc-scope .masthead h2 {
             font-family: 'Fraunces', serif;
             font-weight: 600;
-            font-size: clamp(28px, 4.5vw, 40px);
-            margin: 0 0 8px;
+            font-size: clamp(24px, 3.8vw, 34px);
+            margin: 0 0 6px;
             letter-spacing: -0.01em;
-            color: #f4ecd8;
+            color: var(--text);
         }
 
-        .masthead p {
-            font-size: 14px;
-            color: #a7b0c2;
+        .calc-scope .masthead p {
+            font-size: 13px;
+            color: var(--muted);
             max-width: 660px;
             margin: 0 auto;
             line-height: 1.5;
         }
 
-        .desk {
+        .calc-scope .desk {
             max-width: 1280px;
             margin: 0 auto;
         }
 
-        .ticket-wrapper {
+        .calc-scope .ticket-wrapper {
             background: var(--paper);
             color: var(--ink-text);
             border-radius: 16px;
             position: relative;
-            box-shadow:
-                0 40px 80px -30px rgba(0, 0, 0, 0.65),
-                0 1px 0 rgba(255, 255, 255, 0.05) inset;
+            box-shadow: 0 28px 60px -28px rgba(0, 0, 0, 0.55);
             display: grid;
             grid-template-columns: 1.15fr auto 0.95fr;
             overflow: hidden;
+            border: 1px solid var(--paper-line);
         }
 
         @media (max-width:1024px) {
-            .ticket-wrapper {
+            .calc-scope .ticket-wrapper {
                 grid-template-columns: 1fr;
             }
         }
 
-        .ticket-main {
+        .calc-scope .ticket-main {
             display: flex;
             flex-direction: column;
             background: var(--paper);
             min-width: 0;
         }
 
-        .ticket-top {
+        .calc-scope .ticket-top {
             display: flex;
             justify-content: space-between;
             align-items: flex-start;
-            padding: 22px 28px 16px;
+            padding: 20px 26px 14px;
             border-bottom: 1.5px dashed var(--paper-line);
             flex-wrap: wrap;
             gap: 12px;
         }
 
-        .ticket-id {
+        .calc-scope .ticket-id {
             font-family: 'JetBrains Mono', monospace;
             font-size: 11px;
             color: var(--paper-muted);
             letter-spacing: 0.05em;
         }
 
-        .ticket-title {
+        .calc-scope .ticket-title {
             font-family: 'Fraunces', serif;
             font-weight: 600;
-            font-size: 22px;
+            font-size: 21px;
             margin-top: 2px;
+            color: var(--ink-text);
         }
 
-        .top-tags {
-            display: flex;
-            gap: 8px;
-            align-items: center;
-        }
-
-        .ticket-tag {
+        .calc-scope .ticket-tag {
             font-family: 'JetBrains Mono', monospace;
             font-size: 10.5px;
             letter-spacing: 0.12em;
@@ -164,9 +212,9 @@
             white-space: nowrap;
         }
 
-        .control-strip {
+        .calc-scope .control-strip {
             background: #e5dbc1;
-            padding: 10px 28px;
+            padding: 10px 26px;
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -175,7 +223,7 @@
             flex-wrap: wrap;
         }
 
-        .pill-group {
+        .calc-scope .pill-group {
             display: flex;
             background: var(--paper);
             padding: 3px;
@@ -183,83 +231,83 @@
             border: 1px solid var(--paper-line);
         }
 
-        .pill-btn {
+        .calc-scope .pill-btn {
             font-family: 'JetBrains Mono', monospace;
             font-size: 11px;
             font-weight: 600;
             padding: 5px 12px;
             border: none;
             background: transparent;
-            color: var(--muted);
+            color: var(--calc-muted);
             border-radius: 4px;
             cursor: pointer;
             transition: all 0.15s ease;
         }
 
-        .pill-btn.active {
+        .calc-scope .pill-btn.active {
             background: var(--ink);
             color: var(--paper);
         }
 
-        .pill-btn.long.active {
+        .calc-scope .pill-btn.long.active {
             background: var(--teal-deep);
             color: var(--paper);
         }
 
-        .pill-btn.short.active {
+        .calc-scope .pill-btn.short.active {
             background: var(--red);
             color: var(--paper);
         }
 
-        .ticket-body {
-            padding: 22px 28px 24px;
+        .calc-scope .ticket-body {
+            padding: 20px 26px 22px;
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 18px 22px;
+            gap: 16px 20px;
         }
 
         @media (max-width:640px) {
-            .ticket-body {
+            .calc-scope .ticket-body {
                 grid-template-columns: 1fr;
-                padding: 18px 16px 20px;
+                padding: 16px;
             }
 
-            .ticket-top,
-            .control-strip {
-                padding: 16px 16px;
+            .calc-scope .ticket-top,
+            .calc-scope .control-strip {
+                padding: 14px 16px;
             }
         }
 
-        .field {
+        .calc-scope .field {
             display: flex;
             flex-direction: column;
             gap: 6px;
             min-width: 0;
         }
 
-        .field.full {
+        .calc-scope .field.full {
             grid-column: 1 / -1;
         }
 
-        .field label {
+        .calc-scope .field label {
             font-family: 'JetBrains Mono', monospace;
             font-size: 11px;
             letter-spacing: 0.08em;
             text-transform: uppercase;
-            color: var(--muted);
+            color: var(--calc-muted);
             display: flex;
             justify-content: space-between;
             align-items: baseline;
         }
 
-        .field label .hint {
+        .calc-scope .field label .hint {
             text-transform: none;
             letter-spacing: 0;
             color: var(--paper-muted);
             font-size: 11px;
         }
 
-        .badge-words {
+        .calc-scope .badge-words {
             background: #e2d7ba;
             color: var(--teal-deep);
             font-family: 'JetBrains Mono', monospace;
@@ -268,10 +316,9 @@
             padding: 2px 7px;
             border-radius: 4px;
             border: 1px solid var(--paper-line);
-            letter-spacing: 0.02em;
         }
 
-        .input-row {
+        .calc-scope .input-row {
             position: relative;
             display: flex;
             align-items: center;
@@ -281,19 +328,19 @@
             width: 100%;
         }
 
-        .input-row:focus-within {
+        .calc-scope .input-row:focus-within {
             border-color: var(--teal-deep);
         }
 
-        .input-row .prefix {
+        .calc-scope .input-row .prefix {
             font-family: 'JetBrains Mono', monospace;
-            font-size: 16px;
+            font-size: 15px;
             color: var(--paper-muted);
             margin-right: 6px;
         }
 
-        .input-row input[type="number"],
-        .input-row input[type="text"] {
+        .calc-scope .input-row input[type="number"],
+        .calc-scope .input-row input[type="text"] {
             flex: 1;
             width: 100%;
             min-width: 0;
@@ -301,31 +348,31 @@
             background: transparent;
             outline: none;
             font-family: 'JetBrains Mono', monospace;
-            font-size: 17px;
+            font-size: 16px;
             font-weight: 600;
             color: var(--ink-text);
             -moz-appearance: textfield;
         }
 
-        .input-row input[type="number"]::-webkit-outer-spin-button,
-        .input-row input[type="number"]::-webkit-inner-spin-button {
+        .calc-scope .input-row input[type="number"]::-webkit-outer-spin-button,
+        .calc-scope .input-row input[type="number"]::-webkit-inner-spin-button {
             -webkit-appearance: none;
             margin: 0;
         }
 
-        .input-row .suffix {
+        .calc-scope .input-row .suffix {
             font-family: 'JetBrains Mono', monospace;
             font-size: 12px;
             color: var(--paper-muted);
         }
 
-        .chip-group {
+        .calc-scope .chip-group {
             display: flex;
             gap: 5px;
             flex-wrap: wrap;
         }
 
-        .chip-btn {
+        .calc-scope .chip-btn {
             font-family: 'JetBrains Mono', monospace;
             font-size: 11px;
             padding: 4px 8px;
@@ -338,51 +385,38 @@
             white-space: nowrap;
         }
 
-        .chip-btn:hover {
+        .calc-scope .chip-btn:hover {
             border-color: var(--teal-deep);
         }
 
-        .chip-btn.active {
+        .calc-scope .chip-btn.active {
             background: var(--teal-deep);
             border-color: var(--teal-deep);
             color: var(--paper);
         }
 
-        .chip-btn:focus-visible,
-        .pill-btn:focus-visible,
-        input:focus-visible,
-        button:focus-visible {
-            outline: 2px solid var(--gold);
-            outline-offset: 2px;
-        }
-
-        .slider-row {
+        .calc-scope .slider-row {
             display: flex;
             align-items: center;
             gap: 12px;
         }
 
-        .slider-row input[type="range"] {
+        .calc-scope .slider-row input[type="range"] {
             flex: 1;
             accent-color: var(--teal-deep);
             height: 4px;
         }
 
-        .precise-input {
+        .calc-scope .precise-input {
             display: flex;
             align-items: center;
             gap: 3px;
             border-bottom: 2px solid var(--paper-line);
             padding: 2px 2px 3px;
             min-width: 68px;
-            transition: border-color 0.15s ease;
         }
 
-        .precise-input:focus-within {
-            border-color: var(--teal-deep);
-        }
-
-        .precise-input input[type="number"] {
+        .calc-scope .precise-input input[type="number"] {
             width: 48px;
             border: none;
             background: transparent;
@@ -395,19 +429,7 @@
             -moz-appearance: textfield;
         }
 
-        .precise-input input[type="number"]::-webkit-outer-spin-button,
-        .precise-input input[type="number"]::-webkit-inner-spin-button {
-            -webkit-appearance: none;
-            margin: 0;
-        }
-
-        .precise-input .suffix {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 12px;
-            color: var(--paper-muted);
-        }
-
-        .module-head {
+        .calc-scope .module-head {
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -416,7 +438,7 @@
             margin-bottom: 4px;
         }
 
-        .alloc-tag {
+        .calc-scope .alloc-tag {
             font-family: 'JetBrains Mono', monospace;
             font-size: 10.5px;
             font-weight: 700;
@@ -426,16 +448,16 @@
             background: #e2d7ba;
         }
 
-        .alloc-tag.ok {
+        .calc-scope .alloc-tag.ok {
             color: var(--teal-deep);
         }
 
-        .alloc-tag.warn {
+        .calc-scope .alloc-tag.warn {
             color: var(--red);
             border-color: var(--red);
         }
 
-        .multi-grid {
+        .calc-scope .multi-grid {
             display: grid;
             grid-template-columns: repeat(3, minmax(0, 1fr));
             gap: 10px;
@@ -444,26 +466,25 @@
         }
 
         @media (max-width:640px) {
-            .multi-grid {
+            .calc-scope .multi-grid {
                 grid-template-columns: 1fr;
             }
         }
 
-        .card-box {
+        .calc-scope .card-box {
             background: rgba(0, 0, 0, 0.025);
             border: 1px solid var(--paper-line);
             border-radius: 6px;
             padding: 8px 10px;
             min-width: 0;
-            transition: opacity 0.2s ease, border-color 0.2s ease;
+            transition: opacity 0.2s ease;
         }
 
-        .card-box.inactive {
+        .calc-scope .card-box.inactive {
             opacity: 0.45;
-            background: rgba(0, 0, 0, 0.01);
         }
 
-        .card-box-head {
+        .calc-scope .card-box-head {
             font-family: 'JetBrains Mono', monospace;
             font-size: 10px;
             font-weight: 700;
@@ -475,7 +496,7 @@
             gap: 4px;
         }
 
-        .weight-wrap {
+        .calc-scope .weight-wrap {
             display: inline-flex;
             align-items: center;
             background: var(--paper);
@@ -484,7 +505,7 @@
             padding: 1px 4px;
         }
 
-        .weight-wrap input[type="number"] {
+        .calc-scope .weight-wrap input[type="number"] {
             width: 28px;
             border: none;
             background: transparent;
@@ -497,34 +518,28 @@
             -moz-appearance: textfield;
         }
 
-        .weight-wrap input[type="number"]::-webkit-outer-spin-button,
-        .weight-wrap input[type="number"]::-webkit-inner-spin-button {
-            -webkit-appearance: none;
-            margin: 0;
-        }
-
-        .sub-metrics-wrap {
+        .calc-scope .sub-metrics-wrap {
             display: flex;
             flex-direction: column;
             gap: 1px;
             margin-top: 5px;
         }
 
-        .sub-metric {
+        .calc-scope .sub-metric {
             font-family: 'JetBrains Mono', monospace;
             font-size: 10px;
-            color: var(--muted);
+            color: var(--calc-muted);
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
         }
 
-        .sub-metric.highlight {
+        .calc-scope .sub-metric.highlight {
             font-weight: 700;
             color: var(--ink-text);
         }
 
-        .fee-bar {
+        .calc-scope .fee-bar {
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -538,80 +553,78 @@
             gap: 8px;
         }
 
-        .fee-bar label {
+        .calc-scope .fee-bar label {
             display: flex;
             align-items: center;
             gap: 6px;
             cursor: pointer;
+            text-transform: none;
+            letter-spacing: 0;
+            color: var(--ink-text);
         }
 
-        .fee-bar input[type="checkbox"] {
+        .calc-scope .fee-bar input[type="checkbox"] {
             accent-color: var(--teal-deep);
             cursor: pointer;
         }
 
-        .custom-rate {
+        .calc-scope .custom-rate {
             margin-top: 6px;
         }
 
-        .hidden {
-            display: none !important;
-        }
-
-        .perforation {
+        .calc-scope .perforation {
             position: relative;
             width: 0;
             border-left: 2px dashed var(--paper-line);
             background: var(--paper-2);
         }
 
-        .perforation::before,
-        .perforation::after {
+        .calc-scope .perforation::before,
+        .calc-scope .perforation::after {
             content: "";
             position: absolute;
             width: 22px;
             height: 22px;
-            background: var(--ink);
+            background: var(--bg);
             border-radius: 50%;
             left: -11px;
         }
 
-        .perforation::before {
+        .calc-scope .perforation::before {
             top: -11px;
         }
 
-        .perforation::after {
+        .calc-scope .perforation::after {
             bottom: -11px;
         }
 
         @media (max-width:1024px) {
-            .perforation {
+            .calc-scope .perforation {
                 width: 100%;
                 height: 0;
                 border-left: none;
                 border-top: 2px dashed var(--paper-line);
-                margin: 0;
             }
 
-            .perforation::before,
-            .perforation::after {
+            .calc-scope .perforation::before,
+            .calc-scope .perforation::after {
                 top: -11px;
                 bottom: auto;
             }
 
-            .perforation::before {
+            .calc-scope .perforation::before {
                 left: -11px;
             }
 
-            .perforation::after {
+            .calc-scope .perforation::after {
                 left: auto;
                 right: -11px;
             }
         }
 
-        .stub {
+        .calc-scope .stub {
             background: var(--paper-2);
-            padding: 24px 26px;
+            padding: 22px 24px;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
@@ -619,32 +632,25 @@
             min-width: 0;
         }
 
-        @media (max-width:640px) {
-            .stub {
-                padding: 20px 16px;
-            }
-        }
-
-        .stub-head {
+        .calc-scope .stub-head {
             display: flex;
             justify-content: space-between;
             align-items: center;
             flex-wrap: wrap;
             gap: 8px;
             border-bottom: 1.5px dashed var(--paper-line);
-            padding-bottom: 14px;
+            padding-bottom: 12px;
         }
 
-        .stub-head h2 {
+        .calc-scope .stub-head h3 {
             font-family: 'Fraunces', serif;
             font-size: 18px;
             font-weight: 600;
             margin: 0;
-            letter-spacing: 0.01em;
             color: var(--ink-text);
         }
 
-        .stamp {
+        .calc-scope .stamp {
             font-family: 'JetBrains Mono', monospace;
             font-size: 10.5px;
             font-weight: 700;
@@ -655,49 +661,49 @@
             border: 2px solid currentColor;
             transform: rotate(-2deg);
             opacity: 0;
-            transition: opacity 0.25s ease, transform 0.25s ease;
+            transition: opacity 0.25s ease;
         }
 
-        .stamp.show {
+        .calc-scope .stamp.show {
             opacity: 1;
         }
 
-        .stamp.ok {
+        .calc-scope .stamp.ok {
             color: var(--teal-deep);
         }
 
-        .stamp.warn {
+        .calc-scope .stamp.warn {
             color: var(--red);
         }
 
-        .results-grid {
+        .calc-scope .results-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 10px;
         }
 
         @media (max-width:480px) {
-            .results-grid {
+            .calc-scope .results-grid {
                 grid-template-columns: 1fr;
             }
         }
 
-        .result-card {
+        .calc-scope .result-card {
             background: var(--paper);
             border: 1.5px solid var(--paper-line);
             border-radius: 8px;
-            padding: 12px 14px;
+            padding: 11px 13px;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
             min-width: 0;
         }
 
-        .result-card.full-width {
+        .calc-scope .result-card.full-width {
             grid-column: 1 / -1;
         }
 
-        .result-card .rc-label {
+        .calc-scope .result-card .rc-label {
             font-family: 'JetBrains Mono', monospace;
             font-size: 9.5px;
             letter-spacing: 0.08em;
@@ -706,50 +712,50 @@
             margin-bottom: 4px;
         }
 
-        .result-card .rc-value {
+        .calc-scope .result-card .rc-value {
             font-family: 'JetBrains Mono', monospace;
-            font-size: 19px;
+            font-size: 18px;
             font-weight: 700;
             color: var(--ink-text);
             line-height: 1.15;
         }
 
-        .result-card .rc-sub {
+        .calc-scope .result-card .rc-sub {
             font-family: 'JetBrains Mono', monospace;
             font-size: 11px;
-            color: var(--muted);
+            color: var(--calc-muted);
             margin-top: 3px;
         }
 
-        .result-card.primary {
+        .calc-scope .result-card.primary {
             background: var(--teal-deep);
             border-color: var(--teal-deep);
         }
 
-        .result-card.primary .rc-label {
-            color: rgba(242, 234, 216, 0.7);
+        .calc-scope .result-card.primary .rc-label {
+            color: rgba(242, 234, 216, 0.75);
         }
 
-        .result-card.primary .rc-value {
+        .calc-scope .result-card.primary .rc-value {
             color: var(--paper);
             font-size: 22px;
         }
 
-        .result-card.primary .rc-sub {
-            color: rgba(242, 234, 216, 0.8);
+        .calc-scope .result-card.primary .rc-sub {
+            color: rgba(242, 234, 216, 0.85);
         }
 
-        .result-card.alert-lev {
+        .calc-scope .result-card.alert-lev {
             border-color: var(--red);
             background: #fdf3f2;
         }
 
-        .result-card.alert-lev .rc-sub {
+        .calc-scope .result-card.alert-lev .rc-sub {
             color: var(--red);
             font-weight: 600;
         }
 
-        .gauge-wrap {
+        .calc-scope .gauge-wrap {
             display: flex;
             align-items: center;
             gap: 12px;
@@ -759,7 +765,7 @@
             padding: 10px 14px;
         }
 
-        .gauge-track {
+        .calc-scope .gauge-track {
             flex: 1;
             height: 7px;
             background: #ddd2ae;
@@ -767,35 +773,35 @@
             overflow: hidden;
         }
 
-        .gauge-fill {
+        .calc-scope .gauge-fill {
             height: 100%;
             background: var(--teal-deep);
             width: 0%;
             transition: width 0.3s ease, background 0.3s ease;
         }
 
-        .gauge-fill.over {
+        .calc-scope .gauge-fill.over {
             background: var(--red);
         }
 
-        .gauge-label {
+        .calc-scope .gauge-label {
             font-family: 'JetBrains Mono', monospace;
             font-size: 10.5px;
-            color: var(--muted);
+            color: var(--calc-muted);
             white-space: nowrap;
         }
 
-        .actions-row {
+        .calc-scope .actions-row {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 12px;
+            gap: 10px;
             flex-wrap: wrap;
             padding-top: 4px;
             border-top: 1.5px dashed var(--paper-line);
         }
 
-        .btn-copy {
+        .calc-scope .btn-copy {
             width: 100%;
             font-family: 'JetBrains Mono', monospace;
             font-size: 11.5px;
@@ -810,558 +816,1512 @@
             align-items: center;
             justify-content: center;
             gap: 6px;
-            transition: background 0.15s ease;
         }
 
-        .btn-copy:hover {
+        .calc-scope .btn-copy:hover {
             background: var(--ink-2);
         }
 
-        .btn-copy:active {
-            transform: scale(0.98);
-        }
-
-        .footnote {
+        .calc-scope .footnote {
             font-family: 'JetBrains Mono', monospace;
             font-size: 10.5px;
             color: var(--paper-muted);
             line-height: 1.4;
         }
 
-        /* Scalping Quick-Reference Ladder Table */
-        .scalp-panel {
-            margin-top: 24px;
+        .calc-scope .scalp-panel {
+            margin-top: 22px;
             background: var(--paper);
             color: var(--ink-text);
             border-radius: 14px;
-            padding: 20px 24px;
-            box-shadow: 0 24px 60px -28px rgba(0, 0, 0, 0.6);
+            padding: 18px 22px;
+            border: 1px solid var(--paper-line);
+            box-shadow: 0 20px 44px -26px rgba(0, 0, 0, 0.45);
         }
 
-        .scalp-head {
+        .calc-scope .scalp-head {
             display: flex;
             justify-content: space-between;
             align-items: baseline;
             flex-wrap: wrap;
             gap: 10px;
-            margin-bottom: 14px;
+            margin-bottom: 12px;
             border-bottom: 1.5px dashed var(--paper-line);
             padding-bottom: 10px;
         }
 
-        .scalp-head h3 {
+        .calc-scope .scalp-head h3 {
             font-family: 'Fraunces', serif;
-            font-size: 19px;
+            font-size: 18px;
             margin: 0;
             color: var(--ink-text);
         }
 
-        .scalp-meta {
+        .calc-scope .scalp-meta {
             font-family: 'JetBrains Mono', monospace;
             font-size: 11px;
-            color: var(--muted);
+            color: var(--calc-muted);
         }
 
-        .table-wrap {
+        .calc-scope .table-wrap {
             overflow-x: auto;
         }
 
-        table.scalp-table {
+        .calc-scope table.scalp-table {
             width: 100%;
             border-collapse: collapse;
             font-family: 'JetBrains Mono', monospace;
             font-size: 11.5px;
         }
 
-        table.scalp-table th {
+        .calc-scope table.scalp-table th {
             text-align: left;
             padding: 8px 10px;
             font-size: 10px;
             letter-spacing: 0.08em;
             text-transform: uppercase;
-            color: var(--muted);
+            color: var(--calc-muted);
             background: #e5dbc1;
             border-bottom: 1.5px solid var(--paper-line);
             white-space: nowrap;
         }
 
-        table.scalp-table td {
+        .calc-scope table.scalp-table td {
             padding: 7px 10px;
             border-bottom: 1px solid rgba(201, 185, 143, 0.45);
             color: var(--ink-text);
             white-space: nowrap;
         }
 
-        table.scalp-table tbody tr:hover {
+        .calc-scope table.scalp-table tbody tr:hover {
             background: rgba(21, 94, 77, 0.07);
         }
 
-        table.scalp-table td.pos-highlight {
+        .calc-scope table.scalp-table td.pos-highlight {
             font-weight: 700;
             color: var(--teal-deep);
         }
 
-        .hotkey-legend {
+        .calc-scope .hotkey-legend {
             display: flex;
             gap: 12px;
             justify-content: center;
             flex-wrap: wrap;
-            margin-top: 20px;
+            margin-top: 18px;
             font-family: 'JetBrains Mono', monospace;
             font-size: 10.5px;
-            color: #768199;
+            color: var(--muted);
         }
 
-        .hotkey-legend kbd {
-            background: #192742;
+        .calc-scope .hotkey-legend kbd {
+            background: rgba(59, 130, 246, 0.12);
             padding: 2px 6px;
             border-radius: 3px;
-            border: 1px solid #2f3d5c;
-            color: #e2d7ba;
+            border: 1px solid var(--border);
+            color: var(--text);
         }
     </style>
 </head>
 
-<body>
+<body class="min-h-screen flex flex-col">
 
-    <div class="masthead">
-        <div class="eyebrow">Risk Desk · Advanced Sizing</div>
-        <h1>Order Ticket</h1>
-        <p>Precision sizing desk with partial scaled entries, individual tranche position sizing, dynamic target
-            allocations, leverage caps, and instant scalping SL ladder.</p>
-    </div>
-
-    <div class="desk">
-        <div class="ticket-wrapper">
-
-            <!-- LEFT COLUMN: Ticket Inputs -->
-            <div class="ticket-main">
-                <div class="ticket-top">
-                    <div>
-                        <div class="ticket-id" id="ticketId">TICKET NO. — LIVE</div>
-                        <div class="ticket-title">Position Size Worksheet</div>
-                    </div>
-                    <div class="top-tags">
-                        <div class="ticket-tag" id="statusTag">Ready</div>
-                    </div>
-                </div>
-
-                <!-- Long/Short & Mode Selectors -->
-                <div class="control-strip">
-                    <div class="pill-group" id="dirGroup">
-                        <button type="button" class="pill-btn long active" data-dir="LONG">▲ Long (Alt+L)</button>
-                        <button type="button" class="pill-btn short" data-dir="SHORT">▼ Short (Alt+S)</button>
-                    </div>
-
-                    <div class="pill-group" id="modeGroup">
-                        <button type="button" class="pill-btn active" data-mode="price">Price Mode</button>
-                        <button type="button" class="pill-btn" data-mode="percent">% Distance</button>
-                    </div>
-                </div>
-
-                <div class="ticket-body">
-                    <!-- Capital Field -->
-                    <div class="field">
-                        <label for="capital">
-                            Trading Capital
-                            <span class="badge-words" id="capitalWords">₹15k</span>
-                        </label>
-                        <div class="chip-group" id="capitalChips" style="margin-bottom:2px;">
-                            <button type="button" class="chip-btn" data-cap="10000">10K</button>
-                            <button type="button" class="chip-btn active" data-cap="15000">15K</button>
-                            <button type="button" class="chip-btn" data-cap="50000">50K</button>
-                            <button type="button" class="chip-btn" data-cap="100000">1L</button>
-                            <button type="button" class="chip-btn" data-cap="200000">2L</button>
-                            <button type="button" class="chip-btn" data-cap="500000">5L</button>
-                            <button type="button" class="chip-btn" data-cap="1000000">10L</button>
-                        </div>
-                        <div class="input-row">
-                            <span class="prefix">₹</span>
-                            <input type="text" id="capital" placeholder="15,000" inputmode="numeric">
-                        </div>
-                    </div>
-
-                    <!-- Exchange Rate Field -->
-                    <div class="field">
-                        <label>Exchange Rate <span class="hint">₹ per $1</span></label>
-                        <div class="chip-group" id="rateToggle" style="margin-bottom:2px;">
-                            <button type="button" class="chip-btn" data-rate="85">₹85</button>
-                            <button type="button" class="chip-btn" data-rate="90">₹90</button>
-                            <button type="button" class="chip-btn active" data-rate="102">₹102</button>
-                            <button type="button" class="chip-btn" data-rate="106">₹106</button>
-                            <button type="button" class="chip-btn" data-rate="custom">Custom</button>
-                        </div>
-                        <div class="input-row custom-rate hidden" id="customRateRow">
-                            <span class="prefix">₹</span>
-                            <input type="number" id="customRate" placeholder="e.g. 104.5" min="0" step="0.01"
-                                inputmode="decimal">
-                            <span class="suffix">/ $1</span>
-                        </div>
-                    </div>
-
-                    <!-- Risk Percentage Field -->
-                    <div class="field full">
-                        <label>Risk Per Trade <span class="hint" id="riskPctLabel">1.00%</span></label>
-                        <div class="chip-group" id="riskChips" style="margin-bottom:6px;">
-                            <button type="button" class="chip-btn" data-risk="0.5">0.5% (Alt+1)</button>
-                            <button type="button" class="chip-btn" data-risk="0.9">0.9% (Alt+2)</button>
-                            <button type="button" class="chip-btn active" data-risk="1.0">1.0% (Alt+3)</button>
-                            <button type="button" class="chip-btn" data-risk="1.4">1.4% (Alt+4)</button>
-                            <button type="button" class="chip-btn" data-risk="1.9">1.90%</button>
-                            <button type="button" class="chip-btn" data-risk="2.0">2.0%</button>
-                        </div>
-                        <div class="slider-row">
-                            <input type="range" id="riskPct" min="0.1" max="10" step="0.05" value="1.0">
-                        </div>
-                    </div>
-
-                    <!-- DYNAMIC ENTRY STRATEGY SECTION -->
-                    <div id="priceFields" class="field full" style="display:contents;">
-                        <div class="field full">
-                            <div class="module-head">
-                                <label style="margin:0;">Entry Strategy <span class="hint">Single or Scaled
-                                        Limits</span></label>
-                                <div style="display:flex; align-items:center; gap:6px;">
-                                    <div class="chip-group" id="entryPresetGroup">
-                                        <button type="button" class="chip-btn active" data-strat="100,0,0">100%
-                                            Single</button>
-                                        <button type="button" class="chip-btn" data-strat="50,50,0">50/50 Split</button>
-                                        <button type="button" class="chip-btn" data-strat="40,60,0">40/60 Split</button>
-                                        <button type="button" class="chip-btn" data-strat="33.3,33.3,33.4">33/33/34
-                                            Scale</button>
-                                    </div>
-                                    <span class="alloc-tag ok" id="entryAllocTag">100% alloc</span>
-                                </div>
-                            </div>
-
-                            <div class="multi-grid">
-                                <!-- Entry 1 -->
-                                <div class="card-box" id="entry1Box">
-                                    <div class="card-box-head">
-                                        <div style="display:flex; align-items:center; gap:4px;">
-                                            <span>Entry 1</span>
-                                            <div class="weight-wrap">
-                                                <input type="number" id="entry1Weight" value="100" min="0" max="100"
-                                                    step="5">
-                                                <span>%</span>
-                                            </div>
-                                        </div>
-                                        <span id="entry1SubTag">Full</span>
-                                    </div>
-                                    <div class="input-row">
-                                        <span class="prefix">$</span>
-                                        <input type="number" id="entry1Price" placeholder="0.7388" step="any"
-                                            inputmode="decimal">
-                                    </div>
-                                    <div class="sub-metrics-wrap">
-                                        <div class="sub-metric highlight" id="entry1Pos">Size: $0.00 (₹0)</div>
-                                        <div class="sub-metric" id="entry1Units">Qty: — units</div>
-                                    </div>
-                                </div>
-
-                                <!-- Entry 2 -->
-                                <div class="card-box inactive" id="entry2Box">
-                                    <div class="card-box-head">
-                                        <div style="display:flex; align-items:center; gap:4px;">
-                                            <span>Entry 2</span>
-                                            <div class="weight-wrap">
-                                                <input type="number" id="entry2Weight" value="0" min="0" max="100"
-                                                    step="5">
-                                                <span>%</span>
-                                            </div>
-                                        </div>
-                                        <span id="entry2SubTag">Off</span>
-                                    </div>
-                                    <div class="input-row">
-                                        <span class="prefix">$</span>
-                                        <input type="number" id="entry2Price" placeholder="0.7320" step="any"
-                                            inputmode="decimal">
-                                    </div>
-                                    <div class="sub-metrics-wrap">
-                                        <div class="sub-metric highlight" id="entry2Pos">Size: $0.00 (₹0)</div>
-                                        <div class="sub-metric" id="entry2Units">Qty: — units</div>
-                                    </div>
-                                </div>
-
-                                <!-- Entry 3 -->
-                                <div class="card-box inactive" id="entry3Box">
-                                    <div class="card-box-head">
-                                        <div style="display:flex; align-items:center; gap:4px;">
-                                            <span>Entry 3</span>
-                                            <div class="weight-wrap">
-                                                <input type="number" id="entry3Weight" value="0" min="0" max="100"
-                                                    step="5">
-                                                <span>%</span>
-                                            </div>
-                                        </div>
-                                        <span id="entry3SubTag">Off</span>
-                                    </div>
-                                    <div class="input-row">
-                                        <span class="prefix">$</span>
-                                        <input type="number" id="entry3Price" placeholder="0.7290" step="any"
-                                            inputmode="decimal">
-                                    </div>
-                                    <div class="sub-metrics-wrap">
-                                        <div class="sub-metric highlight" id="entry3Pos">Size: $0.00 (₹0)</div>
-                                        <div class="sub-metric" id="entry3Units">Qty: — units</div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Stop Loss Field -->
-                        <div class="field full">
-                            <label for="stopPrice">Shared Stop-Loss Price <span class="hint">Invalidation for all
-                                    entries</span></label>
-                            <div class="input-row">
-                                <span class="prefix">$</span>
-                                <input type="number" id="stopPrice" placeholder="0.7280" step="any" inputmode="decimal">
-                            </div>
-                        </div>
-
-                        <!-- Take-Profit Targets -->
-                        <div class="field full">
-                            <div class="module-head">
-                                <label style="margin:0;">Take-Profit Targets <span class="hint">Partial Exit
-                                        Distribution</span></label>
-                                <div style="display:flex; align-items:center; gap:6px;">
-                                    <div class="chip-group" id="tpPresetGroup">
-                                        <button type="button" class="chip-btn active" data-tps="100,0,0">100%
-                                            TP1</button>
-                                        <button type="button" class="chip-btn" data-tps="50,50,0">50/50</button>
-                                        <button type="button" class="chip-btn" data-tps="50,30,20">50/30/20</button>
-                                        <button type="button" class="chip-btn"
-                                            data-tps="33.3,33.3,33.4">33/33/34</button>
-                                    </div>
-                                    <span class="alloc-tag ok" id="tpAllocTag">100% alloc</span>
-                                </div>
-                            </div>
-
-                            <div class="multi-grid">
-                                <!-- TP1 -->
-                                <div class="card-box" id="tp1Box">
-                                    <div class="card-box-head">
-                                        <div style="display:flex; align-items:center; gap:4px;">
-                                            <span>TP1</span>
-                                            <div class="weight-wrap">
-                                                <input type="number" id="tp1Weight" value="100" min="0" max="100"
-                                                    step="5">
-                                                <span>%</span>
-                                            </div>
-                                        </div>
-                                        <span id="tp1Rr">1:—</span>
-                                    </div>
-                                    <div class="input-row">
-                                        <span class="prefix">$</span>
-                                        <input type="number" id="tp1Price" placeholder="0.7585" step="any"
-                                            inputmode="decimal">
-                                    </div>
-                                </div>
-
-                                <!-- TP2 -->
-                                <div class="card-box inactive" id="tp2Box">
-                                    <div class="card-box-head">
-                                        <div style="display:flex; align-items:center; gap:4px;">
-                                            <span>TP2</span>
-                                            <div class="weight-wrap">
-                                                <input type="number" id="tp2Weight" value="0" min="0" max="100"
-                                                    step="5">
-                                                <span>%</span>
-                                            </div>
-                                        </div>
-                                        <span id="tp2Rr">1:—</span>
-                                    </div>
-                                    <div class="input-row">
-                                        <span class="prefix">$</span>
-                                        <input type="number" id="tp2Price" placeholder="106.00" step="any"
-                                            inputmode="decimal">
-                                    </div>
-                                </div>
-
-                                <!-- TP3 -->
-                                <div class="card-box inactive" id="tp3Box">
-                                    <div class="card-box-head">
-                                        <div style="display:flex; align-items:center; gap:4px;">
-                                            <span>TP3</span>
-                                            <div class="weight-wrap">
-                                                <input type="number" id="tp3Weight" value="0" min="0" max="100"
-                                                    step="5">
-                                                <span>%</span>
-                                            </div>
-                                        </div>
-                                        <span id="tp3Rr">1:—</span>
-                                    </div>
-                                    <div class="input-row">
-                                        <span class="prefix">$</span>
-                                        <input type="number" id="tp3Price" placeholder="110.00" step="any"
-                                            inputmode="decimal">
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Dynamic Inputs: Percent Mode -->
-                    <div id="percentFields" class="field full hidden">
-                        <label>Stop-Loss Distance <span class="hint">from entry</span></label>
-                        <div class="slider-row">
-                            <input type="range" id="slPctSlider" min="0.1" max="20" step="0.1" value="2.0">
-                            <div class="precise-input">
-                                <input type="number" id="slPct" min="0.01" max="50" step="0.01" value="2.00"
-                                    inputmode="decimal">
-                                <span class="suffix">%</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Fee & Slippage Toggle Bar -->
-                    <div class="field full">
-                        <div class="fee-bar">
-                            <label>
-                                <input type="checkbox" id="includeFees" checked>
-                                Deduct Round-Trip Exchange Fees (0.05% Taker × 2)
-                            </label>
-                            <span id="feeSummary" style="color:var(--muted)">Est. Cost: $0.00</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- CENTER PERFORATION DIVIDER -->
-            <div class="perforation"></div>
-
-            <!-- RIGHT COLUMN: Calculation Stub -->
-            <div class="stub">
-                <div class="stub-head">
-                    <h2>Order Sizing & Yield</h2>
-                    <div class="stamp ok" id="stamp">Sized</div>
-                </div>
-
-                <div class="results-grid">
-                    <!-- Position Size (Primary) -->
-                    <div class="result-card primary full-width">
-                        <div class="rc-label">Total Position Size</div>
-                        <div class="rc-value" id="posUsd">$0.00</div>
-                        <div class="rc-sub" id="posInr">₹0</div>
-                    </div>
-
-                    <!-- Risk Amount -->
-                    <div class="result-card">
-                        <div class="rc-label">Net Max Risk</div>
-                        <div class="rc-value" id="riskInr">₹0</div>
-                        <div class="rc-sub" id="riskUsd">$0.00</div>
-                    </div>
-
-                    <!-- Blended Quantity -->
-                    <div class="result-card">
-                        <div class="rc-label">Total Quantity</div>
-                        <div class="rc-value" id="qtyVal">—</div>
-                        <div class="rc-sub" id="qtySub">Avg Entry: $—</div>
-                    </div>
-
-                    <!-- Blended R:R Ratio -->
-                    <div class="result-card">
-                        <div class="rc-label">Blended R:R (Net)</div>
-                        <div class="rc-value" id="rrVal">1 : —</div>
-                        <div class="rc-sub" id="beSub">Break-Even: $—</div>
-                    </div>
-
-                    <!-- Net Profit Potential -->
-                    <div class="result-card">
-                        <div class="rc-label">Est. Net Profit</div>
-                        <div class="rc-value" id="profitVal">$0.00</div>
-                        <div class="rc-sub" id="profitInr">₹0</div>
-                    </div>
-
-                    <!-- Capital Utilization -->
-                    <div class="result-card" id="levCard">
-                        <div class="rc-label">Capital Utilization</div>
-                        <div class="rc-value" id="posPct">0%</div>
-                        <div class="rc-sub" id="leverageNote">no leverage needed</div>
-                    </div>
-
-                    <!-- Max Safe Leverage -->
-                    <div class="result-card" id="maxSafeLevCard">
-                        <div class="rc-label">Max Safe Leverage</div>
-                        <div class="rc-value" id="maxSafeLevVal">—</div>
-                        <div class="rc-sub" id="maxSafeLevSub">capped at 60× w/ buffer</div>
-                    </div>
-                </div>
-
-                <div class="gauge-wrap">
-                    <div class="gauge-label">Risk Budget</div>
-                    <div class="gauge-track">
-                        <div class="gauge-fill" id="gaugeFill"></div>
-                    </div>
-                    <div class="gauge-label" id="gaugeText">1.00%</div>
-                </div>
-
+    <!-- Header -->
+    <header class="sticky top-0 z-30 surface-card border-b backdrop-blur">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div
+                    class="w-9 h-9 rounded-lg bg-blue-600/20 border border-blue-500/40 flex items-center justify-center text-blue-400 font-bold text-lg">
+                    α</div>
                 <div>
-                    <div class="footnote" id="footnote" style="margin-bottom: 12px;">
-                        SL: 0.00% · Rate: ₹102/$1
+                    <h1 class="text-lg font-bold tracking-tight">AlphaLog</h1>
+                    <p id="syncStatusText" class="text-xs text-muted">Local mode (sign in to cloud-sync)</p>
+                </div>
+            </div>
+
+            <nav class="flex items-center gap-1.5 flex-wrap">
+                <button data-tab="dashboard"
+                    class="tab-btn active px-3.5 py-1.5 rounded-lg text-sm font-medium border border-transparent text-muted hover:opacity-100 transition">Dashboard</button>
+                <button data-tab="calendar"
+                    class="tab-btn px-3.5 py-1.5 rounded-lg text-sm font-medium border border-transparent text-muted hover:opacity-100 transition">Calendar</button>
+                <button data-tab="journal"
+                    class="tab-btn px-3.5 py-1.5 rounded-lg text-sm font-medium border border-transparent text-muted hover:opacity-100 transition">Trade
+                    Journal</button>
+                <button data-tab="calculator"
+                    class="tab-btn px-3.5 py-1.5 rounded-lg text-sm font-medium border border-transparent text-muted hover:opacity-100 transition">Calculator</button>
+                <button data-tab="data"
+                    class="tab-btn px-3.5 py-1.5 rounded-lg text-sm font-medium border border-transparent text-muted hover:opacity-100 transition">Data
+                    &amp; Backup</button>
+            </nav>
+
+            <div class="flex items-center gap-2 flex-wrap">
+                <button id="authBtn" type="button"
+                    class="surface-bg surface-card border rounded-lg px-3 py-2 text-xs sm:text-sm font-medium hover:border-blue-500 transition">
+                    Sign in with Google
+                </button>
+
+                <select id="currencySelect" aria-label="Currency"
+                    class="surface-bg surface-card border rounded-lg px-2.5 py-2 text-sm font-medium">
+                    <option value="INR" selected>₹ INR</option>
+                    <option value="USD">$ USD</option>
+                </select>
+
+                <button id="themeToggleBtn" type="button" title="Toggle Dark/Light Theme"
+                    class="surface-bg surface-card border rounded-lg px-3 py-2 text-sm font-medium hover:border-blue-500 transition">
+                    <span id="themeIcon">☀️</span>
+                </button>
+
+                <button id="openAddModalBtn"
+                    class="bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium px-4 py-2 rounded-lg transition shadow-lg shadow-blue-900/20">
+                    + Log Trade
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+        <!-- ==================== DASHBOARD TAB ==================== -->
+        <section id="tab-dashboard" class="tab-section space-y-6">
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+                <div class="surface-card border rounded-xl p-4">
+                    <p class="text-xs text-muted uppercase tracking-wider">Net PnL</p>
+                    <p id="kpi-net-pnl" class="text-2xl font-bold mt-1">₹0.00</p>
+                    <p id="kpi-total-trades" class="text-xs text-muted mt-1">0 closed trades</p>
+                </div>
+                <div class="surface-card border rounded-xl p-4">
+                    <p class="text-xs text-muted uppercase tracking-wider">Win Rate</p>
+                    <p id="kpi-win-rate" class="text-2xl font-bold mt-1">0%</p>
+                    <p id="kpi-win-loss-count" class="text-xs text-muted mt-1">0W / 0L / 0BE</p>
+                </div>
+                <div class="surface-card border rounded-xl p-4">
+                    <p class="text-xs text-muted uppercase tracking-wider">Profit Factor</p>
+                    <p id="kpi-profit-factor" class="text-2xl font-bold mt-1">0.00</p>
+                    <p id="kpi-avg-rr" class="text-xs text-muted mt-1">Avg W/L: 0.00</p>
+                </div>
+                <div class="surface-card border rounded-xl p-4">
+                    <p class="text-xs text-muted uppercase tracking-wider">Max Drawdown</p>
+                    <p id="kpi-max-dd" class="text-2xl font-bold mt-1 text-rose-500">₹0.00</p>
+                    <p class="text-xs text-muted mt-1">Peak-to-trough</p>
+                </div>
+                <div class="surface-card border rounded-xl p-4">
+                    <p class="text-xs text-muted uppercase tracking-wider">Best / Worst Day</p>
+                    <p id="kpi-best-day" class="text-sm font-semibold mt-1.5 text-emerald-500">₹0.00</p>
+                    <p id="kpi-worst-day" class="text-sm font-semibold text-rose-500">₹0.00</p>
+                </div>
+                <div class="surface-card border rounded-xl p-4">
+                    <p class="text-xs text-muted uppercase tracking-wider">Open Trades</p>
+                    <p id="kpi-open-trades" class="text-2xl font-bold mt-1 text-amber-500">0</p>
+                    <p class="text-xs text-muted mt-1">Active positions</p>
+                </div>
+            </div>
+
+            <div class="surface-card border rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+                <span class="text-xs font-semibold uppercase tracking-wider text-muted">Status Breakdown</span>
+                <div id="status-summary-strip" class="flex flex-wrap items-center gap-2 text-xs"></div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="lg:col-span-2 surface-card border rounded-xl p-5 flex flex-col">
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                        <div>
+                            <h2 class="text-base font-semibold">Cumulative PnL Equity Curve</h2>
+                            <p class="text-xs text-muted">Realized PnL progression over closed trades</p>
+                        </div>
+                        <div class="flex items-center surface-bg border surface-border rounded-lg p-1 gap-1">
+                            <button data-eq="All"
+                                class="eq-filter active px-2.5 py-1 rounded text-xs font-medium text-muted transition">All</button>
+                            <button data-eq="Crypto"
+                                class="eq-filter px-2.5 py-1 rounded text-xs font-medium text-muted transition">Crypto</button>
+                            <button data-eq="Tokenized Stock"
+                                class="eq-filter px-2.5 py-1 rounded text-xs font-medium text-muted transition">Tokens</button>
+                        </div>
                     </div>
-                    <div class="actions-row">
-                        <button type="button" class="btn-copy" id="btnCopy">📋 Copy Ticket Summary (Alt+C)</button>
+                    <div class="relative h-72 w-full">
+                        <canvas id="cumulativeChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="surface-card border rounded-xl p-5 flex flex-col">
+                    <div class="mb-4">
+                        <h2 class="text-base font-semibold">Trades by Status</h2>
+                        <p class="text-xs text-muted">Open, SL, BE, T1, T2 &amp; T3 distribution</p>
+                    </div>
+                    <div class="relative h-72 w-full flex items-center justify-center">
+                        <canvas id="statusChart"></canvas>
                     </div>
                 </div>
             </div>
 
-        </div>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="surface-card border rounded-xl p-5">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h2 class="text-base font-semibold">Daily Realized PnL</h2>
+                            <p class="text-xs text-muted">Profit and loss grouped by exit date</p>
+                        </div>
+                        <select id="dailyMonthFilter"
+                            class="surface-bg border surface-border rounded-lg px-2.5 py-1 text-xs"></select>
+                    </div>
+                    <div class="relative h-64 w-full">
+                        <canvas id="dailyChart"></canvas>
+                    </div>
+                </div>
 
-        <!-- SCALPING QUICK-REFERENCE LADDER (0.1% to 5.0% SL) -->
-        <div class="scalp-panel">
-            <div class="scalp-head">
-                <h3>Scalp Stop-Loss Ladder (0.1% – 5.0%)</h3>
-                <div class="scalp-meta" id="scalpLadderMeta">
-                    Cap: ₹15,000 · Risk: 1.00% (₹150 / $1.47) · Rate: ₹102/$1
+                <div class="surface-card border rounded-xl p-5">
+                    <div class="mb-4">
+                        <h2 class="text-base font-semibold">PnL by Ticker</h2>
+                        <p class="text-xs text-muted">Performance across Crypto &amp; Tokenized Stocks</p>
+                    </div>
+                    <div class="relative h-64 w-full">
+                        <canvas id="assetChart"></canvas>
+                    </div>
                 </div>
             </div>
-            <div class="table-wrap">
-                <table class="scalp-table">
-                    <thead>
-                        <tr>
-                            <th>SL %</th>
-                            <th>Risk (INR)</th>
-                            <th>Risk (USD)</th>
-                            <th>Position Size (INR)</th>
-                            <th>Position Size (USD)</th>
-                            <th>Capital Lev</th>
-                        </tr>
-                    </thead>
-                    <tbody id="scalpLadderBody"></tbody>
-                </table>
+        </section>
+
+        <!-- ==================== CALENDAR TAB ==================== -->
+        <section id="tab-calendar" class="tab-section hidden space-y-5">
+            <div class="surface-card border rounded-xl p-4 flex flex-wrap items-center justify-between gap-4">
+                <div class="flex items-center surface-bg border surface-border rounded-lg p-1 gap-1">
+                    <button data-cal-view="monthly"
+                        class="cal-btn active px-3 py-1 rounded text-xs font-medium text-muted">Monthly</button>
+                    <button data-cal-view="quarterly"
+                        class="cal-btn px-3 py-1 rounded text-xs font-medium text-muted">Quarterly</button>
+                    <button data-cal-view="yearly"
+                        class="cal-btn px-3 py-1 rounded text-xs font-medium text-muted">Yearly</button>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <button id="calPrevBtn"
+                        class="px-2.5 py-1 rounded-lg surface-bg border surface-border hover:border-blue-500 text-sm">&larr;</button>
+                    <span id="calPeriodLabel" class="min-w-[140px] text-center font-semibold"></span>
+                    <button id="calNextBtn"
+                        class="px-2.5 py-1 rounded-lg surface-bg border surface-border hover:border-blue-500 text-sm">&rarr;</button>
+                </div>
+
+                <div id="quarterSelector"
+                    class="hidden flex items-center surface-bg border surface-border rounded-lg p-1 gap-1">
+                    <button data-q="0" class="q-btn px-2.5 py-1 rounded text-xs font-medium text-muted">Q1</button>
+                    <button data-q="1" class="q-btn px-2.5 py-1 rounded text-xs font-medium text-muted">Q2</button>
+                    <button data-q="2" class="q-btn px-2.5 py-1 rounded text-xs font-medium text-muted">Q3</button>
+                    <button data-q="3" class="q-btn px-2.5 py-1 rounded text-xs font-medium text-muted">Q4</button>
+                </div>
             </div>
+
+            <div id="calendarSummaryCard" class="grid grid-cols-2 md:grid-cols-4 gap-4"></div>
+            <div id="calendarContainer" class="surface-card border rounded-xl p-4 sm:p-5"></div>
+        </section>
+
+        <!-- ==================== JOURNAL TAB ==================== -->
+        <section id="tab-journal" class="tab-section hidden space-y-4">
+            <div class="surface-card border rounded-xl p-4 flex flex-wrap items-center gap-3">
+                <input id="searchInput" type="text" placeholder="Search ticker, notes, strategy..."
+                    class="flex-1 min-w-[200px] surface-bg border surface-border rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-500" />
+                <select id="filterMarket" class="surface-bg border surface-border rounded-lg px-3 py-2 text-sm">
+                    <option value="All">All Markets</option>
+                    <option value="Crypto">Crypto</option>
+                    <option value="Tokenized Stock">Tokenized Stock</option>
+                </select>
+                <select id="filterStatus" class="surface-bg border surface-border rounded-lg px-3 py-2 text-sm">
+                    <option value="All">All Statuses</option>
+                    <option value="Open">Open</option>
+                    <option value="SL">SL</option>
+                    <option value="BE">BE (Break-Even)</option>
+                    <option value="T1">T1</option>
+                    <option value="T2">T2</option>
+                    <option value="T3">T3</option>
+                </select>
+            </div>
+
+            <div class="surface-card border rounded-xl overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left">
+                        <thead class="surface-bg border-b surface-border text-xs uppercase text-muted">
+                            <tr>
+                                <th class="px-4 py-3">Date</th>
+                                <th class="px-4 py-3">Ticker / Market</th>
+                                <th class="px-4 py-3">Side / Lev</th>
+                                <th class="px-4 py-3">Status</th>
+                                <th class="px-4 py-3">Entry / Exit</th>
+                                <th class="px-4 py-3">SL / Targets (T1–T3)</th>
+                                <th class="px-4 py-3 text-right">PnL</th>
+                                <th class="px-4 py-3 text-center">Chart</th>
+                                <th class="px-4 py-3 text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tradesTableBody" class="divide-y surface-border"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== POSITION SIZE CALCULATOR TAB ==================== -->
+        <section id="tab-calculator" class="tab-section hidden calc-scope">
+            <div class="masthead">
+                <div class="eyebrow">Risk Desk · Advanced Sizing</div>
+                <h2>Order Ticket</h2>
+                <p>Precision sizing desk with partial scaled entries, individual tranche position sizing, dynamic target
+                    allocations, leverage caps, and instant scalping SL ladder.</p>
+            </div>
+
+            <div class="desk">
+                <div class="ticket-wrapper">
+                    <div class="ticket-main">
+                        <div class="ticket-top">
+                            <div>
+                                <div class="ticket-id" id="ticketId">TICKET NO. — LIVE</div>
+                                <div class="ticket-title">Position Size Worksheet</div>
+                            </div>
+                            <div class="ticket-tag" id="statusTag">Ready</div>
+                        </div>
+
+                        <div class="control-strip">
+                            <div class="pill-group" id="dirGroup">
+                                <button type="button" class="pill-btn long active" data-dir="LONG">▲ Long
+                                    (Alt+L)</button>
+                                <button type="button" class="pill-btn short" data-dir="SHORT">▼ Short (Alt+S)</button>
+                            </div>
+                            <div class="pill-group" id="modeGroup">
+                                <button type="button" class="pill-btn active" data-mode="price">Price Mode</button>
+                                <button type="button" class="pill-btn" data-mode="percent">% Distance</button>
+                            </div>
+                        </div>
+
+                        <div class="ticket-body">
+                            <div class="field">
+                                <label for="capital">Trading Capital <span class="badge-words"
+                                        id="capitalWords">₹15k</span></label>
+                                <div class="chip-group" id="capitalChips" style="margin-bottom:2px;">
+                                    <button type="button" class="chip-btn" data-cap="10000">10K</button>
+                                    <button type="button" class="chip-btn active" data-cap="15000">15K</button>
+                                    <button type="button" class="chip-btn" data-cap="50000">50K</button>
+                                    <button type="button" class="chip-btn" data-cap="100000">1L</button>
+                                    <button type="button" class="chip-btn" data-cap="200000">2L</button>
+                                    <button type="button" class="chip-btn" data-cap="500000">5L</button>
+                                    <button type="button" class="chip-btn" data-cap="1000000">10L</button>
+                                </div>
+                                <div class="input-row">
+                                    <span class="prefix">₹</span>
+                                    <input type="text" id="capital" placeholder="15,000" inputmode="numeric">
+                                </div>
+                            </div>
+
+                            <div class="field">
+                                <label>Exchange Rate <span class="hint">₹ per $1</span></label>
+                                <div class="chip-group" id="rateToggle" style="margin-bottom:2px;">
+                                    <button type="button" class="chip-btn" data-rate="85">₹85</button>
+                                    <button type="button" class="chip-btn" data-rate="90">₹90</button>
+                                    <button type="button" class="chip-btn active" data-rate="102">₹102</button>
+                                    <button type="button" class="chip-btn" data-rate="106">₹106</button>
+                                    <button type="button" class="chip-btn" data-rate="custom">Custom</button>
+                                </div>
+                                <div class="input-row custom-rate hidden" id="customRateRow">
+                                    <span class="prefix">₹</span>
+                                    <input type="number" id="customRate" placeholder="e.g. 104.5" min="0" step="0.01"
+                                        inputmode="decimal">
+                                    <span class="suffix">/ $1</span>
+                                </div>
+                            </div>
+
+                            <div class="field full">
+                                <label>Risk Per Trade <span class="hint" id="riskPctLabel">1.00%</span></label>
+                                <div class="chip-group" id="riskChips" style="margin-bottom:6px;">
+                                    <button type="button" class="chip-btn" data-risk="0.5">0.5% (Alt+1)</button>
+                                    <button type="button" class="chip-btn" data-risk="0.9">0.9% (Alt+2)</button>
+                                    <button type="button" class="chip-btn active" data-risk="1.0">1.0% (Alt+3)</button>
+                                    <button type="button" class="chip-btn" data-risk="1.4">1.4% (Alt+4)</button>
+                                    <button type="button" class="chip-btn" data-risk="1.9">1.90%</button>
+                                    <button type="button" class="chip-btn" data-risk="2.0">2.0%</button>
+                                </div>
+                                <div class="slider-row">
+                                    <input type="range" id="riskPct" min="0.1" max="10" step="0.05" value="1.0">
+                                </div>
+                            </div>
+
+                            <div id="priceFields" class="field full" style="display:contents;">
+                                <div class="field full">
+                                    <div class="module-head">
+                                        <label style="margin:0;">Entry Strategy <span class="hint">Single or Scaled
+                                                Limits</span></label>
+                                        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                                            <div class="chip-group" id="entryPresetGroup">
+                                                <button type="button" class="chip-btn active" data-strat="100,0,0">100%
+                                                    Single</button>
+                                                <button type="button" class="chip-btn" data-strat="50,50,0">50/50
+                                                    Split</button>
+                                                <button type="button" class="chip-btn" data-strat="40,60,0">40/60
+                                                    Split</button>
+                                                <button type="button" class="chip-btn"
+                                                    data-strat="33.3,33.3,33.4">33/33/34 Scale</button>
+                                            </div>
+                                            <span class="alloc-tag ok" id="entryAllocTag">100% alloc</span>
+                                        </div>
+                                    </div>
+                                    <div class="multi-grid">
+                                        <div class="card-box" id="entry1Box">
+                                            <div class="card-box-head">
+                                                <div style="display:flex; align-items:center; gap:4px;"><span>Entry
+                                                        1</span>
+                                                    <div class="weight-wrap"><input type="number" id="entry1Weight"
+                                                            value="100" min="0" max="100" step="5"><span>%</span></div>
+                                                </div>
+                                                <span id="entry1SubTag">Full</span>
+                                            </div>
+                                            <div class="input-row"><span class="prefix">$</span><input type="number"
+                                                    id="entry1Price" placeholder="0.7388" step="any"
+                                                    inputmode="decimal"></div>
+                                            <div class="sub-metrics-wrap">
+                                                <div class="sub-metric highlight" id="entry1Pos">Size: $0.00 (₹0)</div>
+                                                <div class="sub-metric" id="entry1Units">Qty: — units</div>
+                                            </div>
+                                        </div>
+
+                                        <div class="card-box inactive" id="entry2Box">
+                                            <div class="card-box-head">
+                                                <div style="display:flex; align-items:center; gap:4px;"><span>Entry
+                                                        2</span>
+                                                    <div class="weight-wrap"><input type="number" id="entry2Weight"
+                                                            value="0" min="0" max="100" step="5"><span>%</span></div>
+                                                </div>
+                                                <span id="entry2SubTag">Off</span>
+                                            </div>
+                                            <div class="input-row"><span class="prefix">$</span><input type="number"
+                                                    id="entry2Price" placeholder="0.7320" step="any"
+                                                    inputmode="decimal"></div>
+                                            <div class="sub-metrics-wrap">
+                                                <div class="sub-metric highlight" id="entry2Pos">Size: $0.00 (₹0)</div>
+                                                <div class="sub-metric" id="entry2Units">Qty: — units</div>
+                                            </div>
+                                        </div>
+
+                                        <div class="card-box inactive" id="entry3Box">
+                                            <div class="card-box-head">
+                                                <div style="display:flex; align-items:center; gap:4px;"><span>Entry
+                                                        3</span>
+                                                    <div class="weight-wrap"><input type="number" id="entry3Weight"
+                                                            value="0" min="0" max="100" step="5"><span>%</span></div>
+                                                </div>
+                                                <span id="entry3SubTag">Off</span>
+                                            </div>
+                                            <div class="input-row"><span class="prefix">$</span><input type="number"
+                                                    id="entry3Price" placeholder="0.7290" step="any"
+                                                    inputmode="decimal"></div>
+                                            <div class="sub-metrics-wrap">
+                                                <div class="sub-metric highlight" id="entry3Pos">Size: $0.00 (₹0)</div>
+                                                <div class="sub-metric" id="entry3Units">Qty: — units</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="field full">
+                                    <label for="stopPrice">Shared Stop-Loss Price <span class="hint">Invalidation for
+                                            all entries</span></label>
+                                    <div class="input-row"><span class="prefix">$</span><input type="number"
+                                            id="stopPrice" placeholder="0.7280" step="any" inputmode="decimal"></div>
+                                </div>
+
+                                <div class="field full">
+                                    <div class="module-head">
+                                        <label style="margin:0;">Take-Profit Targets <span class="hint">Partial Exit
+                                                Distribution</span></label>
+                                        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                                            <div class="chip-group" id="tpPresetGroup">
+                                                <button type="button" class="chip-btn active" data-tps="100,0,0">100%
+                                                    TP1</button>
+                                                <button type="button" class="chip-btn" data-tps="50,50,0">50/50</button>
+                                                <button type="button" class="chip-btn"
+                                                    data-tps="50,30,20">50/30/20</button>
+                                                <button type="button" class="chip-btn"
+                                                    data-tps="33.3,33.3,33.4">33/33/34</button>
+                                            </div>
+                                            <span class="alloc-tag ok" id="tpAllocTag">100% alloc</span>
+                                        </div>
+                                    </div>
+                                    <div class="multi-grid">
+                                        <div class="card-box" id="tp1Box">
+                                            <div class="card-box-head">
+                                                <div style="display:flex; align-items:center; gap:4px;"><span>TP1</span>
+                                                    <div class="weight-wrap"><input type="number" id="tp1Weight"
+                                                            value="100" min="0" max="100" step="5"><span>%</span></div>
+                                                </div><span id="tp1Rr">1:—</span>
+                                            </div>
+                                            <div class="input-row"><span class="prefix">$</span><input type="number"
+                                                    id="tp1Price" placeholder="0.7585" step="any" inputmode="decimal">
+                                            </div>
+                                        </div>
+                                        <div class="card-box inactive" id="tp2Box">
+                                            <div class="card-box-head">
+                                                <div style="display:flex; align-items:center; gap:4px;"><span>TP2</span>
+                                                    <div class="weight-wrap"><input type="number" id="tp2Weight"
+                                                            value="0" min="0" max="100" step="5"><span>%</span></div>
+                                                </div><span id="tp2Rr">1:—</span>
+                                            </div>
+                                            <div class="input-row"><span class="prefix">$</span><input type="number"
+                                                    id="tp2Price" placeholder="106.00" step="any" inputmode="decimal">
+                                            </div>
+                                        </div>
+                                        <div class="card-box inactive" id="tp3Box">
+                                            <div class="card-box-head">
+                                                <div style="display:flex; align-items:center; gap:4px;"><span>TP3</span>
+                                                    <div class="weight-wrap"><input type="number" id="tp3Weight"
+                                                            value="0" min="0" max="100" step="5"><span>%</span></div>
+                                                </div><span id="tp3Rr">1:—</span>
+                                            </div>
+                                            <div class="input-row"><span class="prefix">$</span><input type="number"
+                                                    id="tp3Price" placeholder="110.00" step="any" inputmode="decimal">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div id="percentFields" class="field full hidden">
+                                <label>Stop-Loss Distance <span class="hint">from entry</span></label>
+                                <div class="slider-row">
+                                    <input type="range" id="slPctSlider" min="0.1" max="20" step="0.1" value="2.0">
+                                    <div class="precise-input"><input type="number" id="slPct" min="0.01" max="50"
+                                            step="0.01" value="2.00" inputmode="decimal"><span class="suffix">%</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="field full">
+                                <div class="fee-bar">
+                                    <label><input type="checkbox" id="includeFees" checked> Deduct Round-Trip Exchange
+                                        Fees (0.05% Taker × 2)</label>
+                                    <span id="feeSummary" style="color:var(--calc-muted)">Est. Cost: $0.00</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="perforation"></div>
+
+                    <div class="stub">
+                        <div class="stub-head">
+                            <h3>Order Sizing &amp; Yield</h3>
+                            <div class="stamp ok" id="stamp">Sized</div>
+                        </div>
+
+                        <div class="results-grid">
+                            <div class="result-card primary full-width">
+                                <div class="rc-label">Total Position Size</div>
+                                <div class="rc-value" id="posUsd">$0.00</div>
+                                <div class="rc-sub" id="posInr">₹0</div>
+                            </div>
+                            <div class="result-card">
+                                <div class="rc-label">Net Max Risk</div>
+                                <div class="rc-value" id="riskInr">₹0</div>
+                                <div class="rc-sub" id="riskUsd">$0.00</div>
+                            </div>
+                            <div class="result-card">
+                                <div class="rc-label">Total Quantity</div>
+                                <div class="rc-value" id="qtyVal">—</div>
+                                <div class="rc-sub" id="qtySub">Avg Entry: $—</div>
+                            </div>
+                            <div class="result-card">
+                                <div class="rc-label">Blended R:R (Net)</div>
+                                <div class="rc-value" id="rrVal">1 : —</div>
+                                <div class="rc-sub" id="beSub">Break-Even: $—</div>
+                            </div>
+                            <div class="result-card">
+                                <div class="rc-label">Est. Net Profit</div>
+                                <div class="rc-value" id="profitVal">$0.00</div>
+                                <div class="rc-sub" id="profitInr">₹0</div>
+                            </div>
+                            <div class="result-card" id="levCard">
+                                <div class="rc-label">Capital Utilization</div>
+                                <div class="rc-value" id="posPct">0%</div>
+                                <div class="rc-sub" id="leverageNote">no leverage needed</div>
+                            </div>
+                            <div class="result-card" id="maxSafeLevCard">
+                                <div class="rc-label">Max Safe Leverage</div>
+                                <div class="rc-value" id="maxSafeLevVal">—</div>
+                                <div class="rc-sub" id="maxSafeLevSub">capped at 60× w/ buffer</div>
+                            </div>
+                        </div>
+
+                        <div class="gauge-wrap">
+                            <div class="gauge-label">Risk Budget</div>
+                            <div class="gauge-track">
+                                <div class="gauge-fill" id="gaugeFill"></div>
+                            </div>
+                            <div class="gauge-label" id="gaugeText">1.00%</div>
+                        </div>
+
+                        <div>
+                            <div class="footnote" id="footnote" style="margin-bottom: 12px;">SL: 0.00% · Rate: ₹102/$1
+                            </div>
+                            <div class="actions-row">
+                                <button type="button" class="btn-copy" id="btnCopy">📋 Copy Ticket Summary
+                                    (Alt+C)</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="scalp-panel">
+                    <div class="scalp-head">
+                        <h3>Scalp Stop-Loss Ladder (0.1% – 5.0%)</h3>
+                        <div class="scalp-meta" id="scalpLadderMeta">Cap: ₹15,000 · Risk: 1.00% (₹150 / $1.47) · Rate:
+                            ₹102/$1</div>
+                    </div>
+                    <div class="table-wrap">
+                        <table class="scalp-table">
+                            <thead>
+                                <tr>
+                                    <th>SL %</th>
+                                    <th>Risk (INR)</th>
+                                    <th>Risk (USD)</th>
+                                    <th>Position Size (INR)</th>
+                                    <th>Position Size (USD)</th>
+                                    <th>Capital Lev</th>
+                                </tr>
+                            </thead>
+                            <tbody id="scalpLadderBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hotkey-legend">
+                <span><kbd>Alt</kbd>+<kbd>L</kbd> Long</span>
+                <span><kbd>Alt</kbd>+<kbd>S</kbd> Short</span>
+                <span><kbd>Alt</kbd>+<kbd>1-4</kbd> Risk Presets</span>
+                <span><kbd>Alt</kbd>+<kbd>C</kbd> Copy Ticket</span>
+            </div>
+        </section>
+
+        <!-- ==================== DATA & BACKUP TAB ==================== -->
+        <section id="tab-data" class="tab-section hidden space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="surface-card border rounded-xl p-6 space-y-3">
+                    <h2 class="text-lg font-semibold">Cloud Sync &amp; Backup</h2>
+                    <p class="text-sm text-muted leading-relaxed">
+                        When signed in with Google, trades sync to Cloud Firestore under
+                        <code class="text-blue-400">users/{uid}/trades/{tradeId}</code> and mirror to
+                        <code class="text-blue-400">localStorage</code> for offline viewing.
+                    </p>
+                    <ul class="text-xs text-muted space-y-1.5 list-disc pl-4">
+                        <li><strong>Uploaded screenshots:</strong> Compressed into Base64 strings inside each trade
+                            document (Firestore's per-document limit is 1 MiB).</li>
+                        <li><strong>External image URLs:</strong> Stored as links; thumbnails render directly in the
+                            Trade Journal.</li>
+                        <li><strong>Currency:</strong> Stored numerically and displayed with your selected symbol
+                            (default <code class="text-blue-400">₹</code>).</li>
+                    </ul>
+                </div>
+
+                <div class="surface-card border rounded-xl p-6 space-y-4">
+                    <h2 class="text-lg font-semibold">Export &amp; Import</h2>
+                    <div class="flex flex-wrap gap-3">
+                        <button id="exportCsvBtn"
+                            class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium transition">Export
+                            CSV</button>
+                        <button id="exportJsonBtn"
+                            class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium transition">Download
+                            JSON Backup</button>
+                        <label
+                            class="px-4 py-2 rounded-lg surface-bg border surface-border hover:border-blue-500 text-sm font-medium cursor-pointer transition">
+                            Import JSON
+                            <input id="importJsonInput" type="file" accept=".json" class="hidden" />
+                        </label>
+                    </div>
+                    <div class="pt-4 border-t surface-border flex flex-wrap gap-3">
+                        <button id="loadSampleBtn"
+                            class="px-3.5 py-1.5 rounded-lg bg-slate-600 hover:bg-slate-500 text-white text-xs font-medium transition">Reset
+                            to Sample Data</button>
+                        <button id="clearAllBtn"
+                            class="px-3.5 py-1.5 rounded-lg bg-rose-600/20 border border-rose-500/40 hover:bg-rose-600/30 text-rose-400 text-xs font-medium transition">Delete
+                            All Trades</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ==================== ADD / EDIT TRADE MODAL ==================== -->
+    <div id="tradeModal"
+        class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="surface-card border rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 space-y-5">
+            <div class="flex items-center justify-between border-b surface-border pb-3">
+                <h3 id="modalTitle" class="text-lg font-semibold">Log New Trade</h3>
+                <button id="closeModalBtn" class="text-muted hover:opacity-100 text-xl leading-none">&times;</button>
+            </div>
+
+            <form id="tradeForm" class="space-y-4">
+                <input type="hidden" id="tradeId" />
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div><label class="block text-xs text-muted mb-1">Ticker *</label><input id="fTicker" required
+                            placeholder="BTCUSDT, NVDAX"
+                            class="w-full surface-bg border surface-border rounded-lg px-3 py-2 text-sm uppercase" />
+                    </div>
+                    <div><label class="block text-xs text-muted mb-1">Market</label><select id="fMarket"
+                            class="w-full surface-bg border surface-border rounded-lg px-3 py-2 text-sm">
+                            <option value="Crypto">Crypto</option>
+                            <option value="Tokenized Stock">Tokenized Stock</option>
+                        </select></div>
+                    <div><label class="block text-xs text-muted mb-1">Side</label><select id="fSide"
+                            class="w-full surface-bg border surface-border rounded-lg px-3 py-2 text-sm">
+                            <option value="Long">Long</option>
+                            <option value="Short">Short</option>
+                        </select></div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div><label class="block text-xs text-muted mb-1">Status</label><select id="fStatus"
+                            class="w-full surface-bg border surface-border rounded-lg px-3 py-2 text-sm">
+                            <option value="Open">Open</option>
+                            <option value="SL">SL (Stop Loss)</option>
+                            <option value="BE">BE (Break-Even)</option>
+                            <option value="T1">T1 (Target 1)</option>
+                            <option value="T2">T2 (Target 2)</option>
+                            <option value="T3">T3 (Target 3)</option>
+                        </select></div>
+                    <div><label class="block text-xs text-muted mb-1">Entry Date *</label><input id="fDate" type="date"
+                            required class="w-full surface-bg border surface-border rounded-lg px-3 py-2 text-sm" />
+                    </div>
+                    <div><label class="block text-xs text-muted mb-1">Leverage</label><input id="fLeverage"
+                            type="number" step="any" min="1" placeholder="1"
+                            class="w-full surface-bg border surface-border rounded-lg px-3 py-2 text-sm" /></div>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div><label class="block text-xs text-muted mb-1">Entry Price</label><input id="fEntry"
+                            type="number" step="any" placeholder="0.00"
+                            class="w-full surface-bg border surface-border rounded-lg px-3 py-2 text-sm" /></div>
+                    <div><label class="block text-xs text-muted mb-1">Exit Price</label><input id="fExit" type="number"
+                            step="any" placeholder="0.00"
+                            class="w-full surface-bg border surface-border rounded-lg px-3 py-2 text-sm" /></div>
+                    <div><label class="block text-xs text-muted mb-1">Qty / Size</label><input id="fQty" type="number"
+                            step="any" placeholder="0.00"
+                            class="w-full surface-bg border surface-border rounded-lg px-3 py-2 text-sm" /></div>
+                    <div><label class="block text-xs text-muted mb-1">Realized PnL</label><input id="fPnl" type="number"
+                            step="any" placeholder="Auto or manual"
+                            class="w-full surface-bg border surface-border rounded-lg px-3 py-2 text-sm" /></div>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div><label class="block text-xs text-rose-400 mb-1">Stop Loss (SL)</label><input id="fSL"
+                            type="number" step="any" placeholder="SL price"
+                            class="w-full surface-bg border surface-border rounded-lg px-3 py-2 text-sm" /></div>
+                    <div><label class="block text-xs text-emerald-400 mb-1">Target 1 (T1)</label><input id="fT1"
+                            type="number" step="any" placeholder="T1 price"
+                            class="w-full surface-bg border surface-border rounded-lg px-3 py-2 text-sm" /></div>
+                    <div><label class="block text-xs text-emerald-400 mb-1">Target 2 (T2)</label><input id="fT2"
+                            type="number" step="any" placeholder="T2 price"
+                            class="w-full surface-bg border surface-border rounded-lg px-3 py-2 text-sm" /></div>
+                    <div><label class="block text-xs text-emerald-400 mb-1">Target 3 (T3)</label><input id="fT3"
+                            type="number" step="any" placeholder="T3 price"
+                            class="w-full surface-bg border surface-border rounded-lg px-3 py-2 text-sm" /></div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div><label class="block text-xs text-muted mb-1">Chart Image URL</label><input id="fImageUrl"
+                            type="url" placeholder="https://..."
+                            class="w-full surface-bg border surface-border rounded-lg px-3 py-2 text-sm" /></div>
+                    <div><label class="block text-xs text-muted mb-1">Or Upload Screenshot (Base64)</label><input
+                            id="fImageFile" type="file" accept="image/*"
+                            class="w-full text-xs text-muted file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-blue-600/20 file:text-blue-400" />
+                    </div>
+                </div>
+
+                <div id="imagePreviewWrap" class="hidden relative">
+                    <img id="imagePreview" alt="Chart preview"
+                        class="max-h-44 rounded-lg border surface-border object-contain surface-bg" />
+                    <button type="button" id="removeImgBtn"
+                        class="absolute top-2 left-2 bg-rose-600 text-white text-xs px-2 py-0.5 rounded">Remove</button>
+                </div>
+
+                <div><label class="block text-xs text-muted mb-1">Notes / Setup</label><textarea id="fNotes" rows="2"
+                        placeholder="Order block sweep, FVG entry, emotions..."
+                        class="w-full surface-bg border surface-border rounded-lg px-3 py-2 text-sm"></textarea></div>
+
+                <div class="flex justify-end gap-3 pt-2 border-t surface-border">
+                    <button type="button" id="cancelModalBtn"
+                        class="px-4 py-2 rounded-lg surface-bg border surface-border text-sm text-muted">Cancel</button>
+                    <button type="submit"
+                        class="px-5 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium">Save
+                        Trade</button>
+                </div>
+            </form>
         </div>
     </div>
 
-    <div class="hotkey-legend">
-        <span><kbd>Alt</kbd>+<kbd>L</kbd> Long</span>
-        <span><kbd>Alt</kbd>+<kbd>S</kbd> Short</span>
-        <span><kbd>Alt</kbd>+<kbd>1-4</kbd> Risk Presets</span>
-        <span><kbd>Alt</kbd>+<kbd>C</kbd> Copy Ticket</span>
+    <!-- Day Trades Modal -->
+    <div id="dayModal"
+        class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="surface-card border rounded-2xl w-full max-w-2xl max-h-[85vh] overflow-y-auto p-6 space-y-4">
+            <div class="flex items-center justify-between border-b surface-border pb-3">
+                <h3 id="dayModalTitle" class="text-lg font-semibold">Trades</h3>
+                <button id="closeDayModalBtn" class="text-muted text-xl leading-none">&times;</button>
+            </div>
+            <div id="dayModalContent" class="space-y-3"></div>
+        </div>
     </div>
 
+    <!-- Lightbox Modal -->
+    <div id="lightboxModal"
+        class="fixed inset-0 z-[60] hidden bg-black/90 flex items-center justify-center p-4 cursor-zoom-out">
+        <img id="lightboxImg" alt="Full chart"
+            class="max-w-full max-h-[92vh] rounded-lg shadow-2xl border border-slate-700" />
+    </div>
+
+    <!-- ==================== FIREBASE AUTH + FIRESTORE SYNC ==================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+        import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-analytics.js";
+        import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+        import { getFirestore, collection, doc, setDoc, deleteDoc, getDocs, writeBatch } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyB-YwP8-dHsifAswoeSaTSiVW78FjeKw1U",
+            authDomain: "trading-journal-5517a.firebaseapp.com",
+            projectId: "trading-journal-5517a",
+            storageBucket: "trading-journal-5517a.firebasestorage.app",
+            messagingSenderId: "599006995798",
+            appId: "1:599006995798:web:8d8c905efe2cb3e65422f7",
+            measurementId: "G-66EMWXCQFC"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        try { getAnalytics(app); } catch (_) { }
+
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const provider = new GoogleAuthProvider();
+
+        let currentUser = null;
+        const authBtn = document.getElementById("authBtn");
+        const statusText = document.getElementById("syncStatusText");
+
+        window.cloudDB = {
+            async loadAll() {
+                if (!currentUser) return null;
+                const snap = await getDocs(collection(db, "users", currentUser.uid, "trades"));
+                return snap.docs.map(d => d.data());
+            },
+            async saveOne(trade) {
+                if (!currentUser) return;
+                await setDoc(doc(db, "users", currentUser.uid, "trades", trade.id), trade);
+            },
+            async deleteOne(id) {
+                if (!currentUser) return;
+                await deleteDoc(doc(db, "users", currentUser.uid, "trades", id));
+            },
+            async replaceAll(tradeList) {
+                if (!currentUser) return;
+                const colRef = collection(db, "users", currentUser.uid, "trades");
+                const existing = await getDocs(colRef);
+                const batch = writeBatch(db);
+                existing.docs.forEach(d => batch.delete(d.ref));
+                tradeList.forEach(t => batch.set(doc(colRef, t.id), t));
+                await batch.commit();
+            }
+        };
+
+        authBtn?.addEventListener("click", async () => {
+            try {
+                if (currentUser) await signOut(auth);
+                else await signInWithPopup(auth, provider);
+            } catch (err) {
+                console.error("Auth error:", err);
+                alert(`Sign-in failed: ${err.message || err}`);
+            }
+        });
+
+        onAuthStateChanged(auth, async (user) => {
+            currentUser = user;
+            if (user) {
+                authBtn.textContent = `Sign out (${user.email?.split("@")[0] || "Account"})`;
+                statusText.textContent = `Syncing Firestore: ${user.email}`;
+                try {
+                    const cloudTrades = await window.cloudDB.loadAll();
+                    if (typeof window.onCloudLogin === "function") window.onCloudLogin(user, cloudTrades);
+                    statusText.textContent = `Cloud-synced: ${user.email}`;
+                } catch (err) {
+                    console.error("Firestore load error:", err);
+                    statusText.textContent = "Cloud sync error (check Firestore rules)";
+                }
+            } else {
+                authBtn.textContent = "Sign in with Google";
+                statusText.textContent = "Local mode (sign in to cloud-sync)";
+            }
+        });
+    </script>
+
+    <!-- ==================== JOURNAL APP LOGIC ==================== -->
+    <script>
+        const STORAGE_KEY = 'alphalog_trades_v1';
+        const THEME_KEY = 'alphalog_theme_v1';
+        const CURRENCY_KEY = 'alphalog_currency_v1';
+
+        const STATUS_META = {
+            Open: { label: 'Open', bg: 'bg-amber-500/15', text: 'text-amber-400', border: 'border-amber-500/30', color: '#f59e0b' },
+            SL: { label: 'SL', bg: 'bg-rose-500/15', text: 'text-rose-400', border: 'border-rose-500/30', color: '#ef4444' },
+            BE: { label: 'BE', bg: 'bg-slate-500/20', text: 'text-slate-300', border: 'border-slate-500/30', color: '#94a3b8' },
+            T1: { label: 'T1', bg: 'bg-emerald-500/15', text: 'text-emerald-300', border: 'border-emerald-500/30', color: '#34d399' },
+            T2: { label: 'T2', bg: 'bg-teal-500/15', text: 'text-teal-300', border: 'border-teal-500/30', color: '#14b8a6' },
+            T3: { label: 'T3', bg: 'bg-cyan-500/15', text: 'text-cyan-300', border: 'border-cyan-500/30', color: '#06b6d4' }
+        };
+
+        const SAMPLE_TRADES = [
+            { id: 't1', date: '2026-10-08', ticker: 'BTCUSDT', market: 'Crypto', side: 'Long', status: 'T2', leverage: 5, entry: 88200, exit: 92400, qty: 0.08, sl: 86800, t1: 90500, t2: 92400, t3: 95000, pnl: 336, notes: '1H OB + FVG fill breakout', image: '' },
+            { id: 't2', date: '2026-10-14', ticker: 'SOLUSDT', market: 'Crypto', side: 'Short', status: 'SL', leverage: 4, entry: 196.5, exit: 201.0, qty: 20, sl: 201.0, t1: 188, t2: 182, t3: 175, pnl: -90, notes: 'Premature short before liquidity sweep', image: '' },
+            { id: 't3', date: '2026-11-04', ticker: 'NVDAX', market: 'Tokenized Stock', side: 'Long', status: 'T3', leverage: 2, entry: 138.0, exit: 152.5, qty: 20, sl: 132.0, t1: 143, t2: 148, t3: 152.5, pnl: 290, notes: 'Earnings momentum continuation', image: '' },
+            { id: 't4', date: '2026-11-12', ticker: 'ETHUSDT', market: 'Crypto', side: 'Long', status: 'BE', leverage: 3, entry: 3120, exit: 3120, qty: 1.2, sl: 3040, t1: 3240, t2: 3350, t3: 3500, pnl: 0, notes: 'Moved SL to BE after +1R', image: '' },
+            { id: 't5', date: '2026-12-03', ticker: 'AAPLX', market: 'Tokenized Stock', side: 'Long', status: 'T1', leverage: 2, entry: 228.0, exit: 237.5, qty: 15, sl: 223.0, t1: 237.5, t2: 244, t3: 250, pnl: 142.5, notes: 'Clean daily demand bounce', image: '' },
+            { id: 't6', date: '2026-12-11', ticker: 'TAOUSDT', market: 'Crypto', side: 'Long', status: 'SL', leverage: 3, entry: 540, exit: 512, qty: 2.5, sl: 512, t1: 585, t2: 610, t3: 650, pnl: -70, notes: 'Stopped out on BTC pullback', image: '' },
+            { id: 't7', date: '2026-12-19', ticker: 'BTCUSDT', market: 'Crypto', side: 'Long', status: 'T3', leverage: 5, entry: 93000, exit: 97800, qty: 0.06, sl: 91200, t1: 95000, t2: 96500, t3: 97800, pnl: 288, notes: 'CHoCH confirmed on 15m', image: '' },
+            { id: 't8', date: '2026-12-28', ticker: 'TSLAX', market: 'Tokenized Stock', side: 'Long', status: 'Open', leverage: 2, entry: 342.0, exit: null, qty: 6, sl: 328.0, t1: 358, t2: 372, t3: 390, pnl: 0, notes: 'Holding for breakout above range high', image: '' }
+        ];
+
+        let trades = loadTrades();
+        let currency = localStorage.getItem(CURRENCY_KEY) || 'INR';
+        let eqFilter = 'All';
+        let calView = 'monthly';
+        let calDate = new Date();
+        let currentImageData = '';
+        let charts = {};
+
+        window.onCloudLogin = async (_user, cloudTrades) => {
+            if (cloudTrades && cloudTrades.length > 0) {
+                trades = cloudTrades;
+                saveTrades();
+            } else if (trades.length > 0 && window.cloudDB?.replaceAll) {
+                await window.cloudDB.replaceAll(trades);
+            }
+            renderDashboard(); renderCalendar(); renderJournal();
+        };
+
+        function applyTheme(theme) {
+            const html = document.documentElement;
+            if (theme === 'light') html.classList.remove('dark');
+            else html.classList.add('dark');
+            localStorage.setItem(THEME_KEY, theme);
+            document.getElementById('themeIcon').textContent = theme === 'dark' ? '☀️' : '🌙';
+            renderDashboard();
+        }
+
+        document.getElementById('themeToggleBtn').addEventListener('click', () => {
+            applyTheme(document.documentElement.classList.contains('dark') ? 'light' : 'dark');
+        });
+
+        const currencySelect = document.getElementById('currencySelect');
+        currencySelect.value = currency;
+        currencySelect.addEventListener('change', () => {
+            currency = currencySelect.value;
+            localStorage.setItem(CURRENCY_KEY, currency);
+            renderDashboard(); renderCalendar(); renderJournal();
+        });
+
+        const sym = () => currency === 'INR' ? '₹' : '$';
+        const fmtMoney = (n) => {
+            const sign = n < 0 ? '-' : (n > 0 ? '+' : '');
+            return `${sign}${sym()}${Math.abs(n).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        };
+
+        function loadTrades() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(SAMPLE_TRADES));
+                    return [...SAMPLE_TRADES];
+                }
+                return JSON.parse(raw);
+            } catch {
+                return [...SAMPLE_TRADES];
+            }
+        }
+
+        function saveTrades() { localStorage.setItem(STORAGE_KEY, JSON.stringify(trades)); }
+
+        const statusBadge = (status) => {
+            const m = STATUS_META[status] || STATUS_META.Open;
+            return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium border ${m.bg} ${m.text} ${m.border}">${m.label}</span>`;
+        };
+
+        function getChartStyles() {
+            const styles = getComputedStyle(document.documentElement);
+            return {
+                text: styles.getPropertyValue('--muted').trim() || '#94a3b8',
+                grid: styles.getPropertyValue('--grid').trim() || 'rgba(255,255,255,0.06)',
+                card: styles.getPropertyValue('--card').trim() || '#131722'
+            };
+        }
+
+        // Tab Navigation
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.tab-section').forEach(s => s.classList.add('hidden'));
+                btn.classList.add('active');
+                document.getElementById(`tab-${btn.dataset.tab}`).classList.remove('hidden');
+                if (btn.dataset.tab === 'dashboard') renderDashboard();
+                if (btn.dataset.tab === 'calendar') renderCalendar();
+                if (btn.dataset.tab === 'journal') renderJournal();
+            });
+        });
+
+        document.querySelectorAll('.eq-filter').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.eq-filter').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                eqFilter = btn.dataset.eq;
+                renderCumulativeChart();
+            });
+        });
+
+        // Dashboard
+        function renderDashboard() {
+            const closed = trades.filter(t => t.status !== 'Open');
+            const open = trades.filter(t => t.status === 'Open');
+            const wins = closed.filter(t => Number(t.pnl) > 0);
+            const losses = closed.filter(t => Number(t.pnl) < 0);
+            const bes = closed.filter(t => Number(t.pnl) === 0);
+
+            const netPnl = closed.reduce((s, t) => s + Number(t.pnl || 0), 0);
+            const grossWin = wins.reduce((s, t) => s + Number(t.pnl || 0), 0);
+            const grossLoss = Math.abs(losses.reduce((s, t) => s + Number(t.pnl || 0), 0));
+            const winRate = closed.length ? (wins.length / closed.length) * 100 : 0;
+            const pf = grossLoss > 0 ? grossWin / grossLoss : (grossWin > 0 ? Infinity : 0);
+            const avgWin = wins.length ? grossWin / wins.length : 0;
+            const avgLoss = losses.length ? grossLoss / losses.length : 0;
+            const avgWL = avgLoss > 0 ? avgWin / avgLoss : 0;
+
+            const sortedClosed = [...closed].sort((a, b) => a.date.localeCompare(b.date));
+            let eq = 0, peak = 0, maxDd = 0;
+            sortedClosed.forEach(t => {
+                eq += Number(t.pnl || 0);
+                if (eq > peak) peak = eq;
+                const dd = peak - eq;
+                if (dd > maxDd) maxDd = dd;
+            });
+
+            const byDay = {};
+            closed.forEach(t => byDay[t.date] = (byDay[t.date] || 0) + Number(t.pnl || 0));
+            const dayVals = Object.values(byDay);
+            const bestDay = dayVals.length ? Math.max(...dayVals) : 0;
+            const worstDay = dayVals.length ? Math.min(...dayVals) : 0;
+
+            const netEl = document.getElementById('kpi-net-pnl');
+            netEl.textContent = fmtMoney(netPnl);
+            netEl.className = `text-2xl font-bold mt-1 ${netPnl >= 0 ? 'text-emerald-500' : 'text-rose-500'}`;
+            document.getElementById('kpi-total-trades').textContent = `${closed.length} closed trades`;
+            document.getElementById('kpi-win-rate').textContent = `${winRate.toFixed(1)}%`;
+            document.getElementById('kpi-win-loss-count').textContent = `${wins.length}W / ${losses.length}L / ${bes.length}BE`;
+            document.getElementById('kpi-profit-factor').textContent = pf === Infinity ? '∞' : pf.toFixed(2);
+            document.getElementById('kpi-avg-rr').textContent = `Avg W/L: ${avgWL.toFixed(2)}`;
+            document.getElementById('kpi-max-dd').textContent = `-${sym()}${maxDd.toFixed(2)}`;
+            document.getElementById('kpi-best-day').textContent = `Best: ${fmtMoney(bestDay)}`;
+            document.getElementById('kpi-worst-day').textContent = `Worst: ${fmtMoney(worstDay)}`;
+            document.getElementById('kpi-open-trades').textContent = open.length;
+
+            document.getElementById('status-summary-strip').innerHTML = Object.keys(STATUS_META).map(k => {
+                const count = trades.filter(t => t.status === k).length;
+                return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border ${STATUS_META[k].bg} ${STATUS_META[k].text} ${STATUS_META[k].border}"><span>${k}</span><strong>${count}</strong></span>`;
+            }).join('');
+
+            populateDailyMonthFilter();
+            renderCumulativeChart();
+            renderStatusChart();
+            renderDailyChart();
+            renderAssetChart();
+        }
+
+        function renderCumulativeChart() {
+            const ctx = document.getElementById('cumulativeChart');
+            if (charts.cum) charts.cum.destroy();
+            const cs = getChartStyles();
+            const filtered = trades.filter(t => t.status !== 'Open' && (eqFilter === 'All' || t.market === eqFilter)).sort((a, b) => a.date.localeCompare(b.date));
+            let running = 0;
+            const labels = ['Start'], data = [0];
+            filtered.forEach(t => {
+                running += Number(t.pnl || 0);
+                labels.push(`${t.date.slice(5)} (${t.ticker})`);
+                data.push(Number(running.toFixed(2)));
+            });
+            const color = running >= 0 ? '#10b981' : '#ef4444';
+            charts.cum = new Chart(ctx, {
+                type: 'line',
+                data: { labels, datasets: [{ data, borderColor: color, backgroundColor: running >= 0 ? 'rgba(16,185,129,0.12)' : 'rgba(239,68,68,0.12)', borderWidth: 2.5, fill: true, tension: 0.25, pointRadius: 3, pointBackgroundColor: color }] },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: cs.text, maxRotation: 30 }, grid: { color: cs.grid } }, y: { ticks: { color: cs.text, callback: v => sym() + v }, grid: { color: cs.grid } } } }
+            });
+        }
+
+        function renderStatusChart() {
+            const ctx = document.getElementById('statusChart');
+            if (charts.status) charts.status.destroy();
+            const cs = getChartStyles();
+            const keys = Object.keys(STATUS_META);
+            charts.status = new Chart(ctx, {
+                type: 'doughnut',
+                data: { labels: keys, datasets: [{ data: keys.map(k => trades.filter(t => t.status === k).length), backgroundColor: keys.map(k => STATUS_META[k].color), borderColor: cs.card, borderWidth: 2 }] },
+                options: { responsive: true, maintainAspectRatio: false, cutout: '62%', plugins: { legend: { position: 'bottom', labels: { color: cs.text, boxWidth: 12, padding: 12 } } } }
+            });
+        }
+
+        function populateDailyMonthFilter() {
+            const sel = document.getElementById('dailyMonthFilter');
+            const current = sel.value;
+            const months = [...new Set(trades.map(t => t.date.slice(0, 7)))].sort().reverse();
+            sel.innerHTML = `<option value="ALL">All Months</option>` + months.map(m => `<option value="${m}">${m}</option>`).join('');
+            if (current && (current === 'ALL' || months.includes(current))) sel.value = current;
+            sel.onchange = renderDailyChart;
+        }
+
+        function renderDailyChart() {
+            const ctx = document.getElementById('dailyChart');
+            if (charts.daily) charts.daily.destroy();
+            const cs = getChartStyles();
+            const mFilter = document.getElementById('dailyMonthFilter').value || 'ALL';
+            const byDay = {};
+            trades.filter(t => t.status !== 'Open' && (mFilter === 'ALL' || t.date.startsWith(mFilter))).forEach(t => byDay[t.date] = (byDay[t.date] || 0) + Number(t.pnl || 0));
+            const labels = Object.keys(byDay).sort();
+            const values = labels.map(d => Number(byDay[d].toFixed(2)));
+            charts.daily = new Chart(ctx, {
+                type: 'bar',
+                data: { labels: labels.map(d => d.slice(5)), datasets: [{ data: values, backgroundColor: values.map(v => v >= 0 ? '#10b981' : '#ef4444'), borderRadius: 4 }] },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: cs.text }, grid: { display: false } }, y: { ticks: { color: cs.text, callback: v => sym() + v }, grid: { color: cs.grid } } } }
+            });
+        }
+
+        function renderAssetChart() {
+            const ctx = document.getElementById('assetChart');
+            if (charts.asset) charts.asset.destroy();
+            const cs = getChartStyles();
+            const byTicker = {};
+            trades.filter(t => t.status !== 'Open').forEach(t => byTicker[t.ticker] = (byTicker[t.ticker] || 0) + Number(t.pnl || 0));
+            const labels = Object.keys(byTicker);
+            const values = labels.map(k => Number(byTicker[k].toFixed(2)));
+            charts.asset = new Chart(ctx, {
+                type: 'bar',
+                data: { labels, datasets: [{ data: values, backgroundColor: values.map(v => v >= 0 ? '#3b82f6' : '#f43f5e'), borderRadius: 4 }] },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: cs.text }, grid: { display: false } }, y: { ticks: { color: cs.text, callback: v => sym() + v }, grid: { color: cs.grid } } } }
+            });
+        }
+
+        // Calendar
+        const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+        const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+        document.querySelectorAll('.cal-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.cal-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                calView = btn.dataset.calView;
+                document.getElementById('quarterSelector').classList.toggle('hidden', calView !== 'quarterly');
+                renderCalendar();
+            });
+        });
+
+        document.querySelectorAll('.q-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                calDate = new Date(calDate.getFullYear(), Number(btn.dataset.q) * 3, 1);
+                renderCalendar();
+            });
+        });
+
+        document.getElementById('calPrevBtn').addEventListener('click', () => {
+            if (calView === 'monthly') calDate.setMonth(calDate.getMonth() - 1);
+            else if (calView === 'quarterly') calDate.setMonth(calDate.getMonth() - 3);
+            else calDate.setFullYear(calDate.getFullYear() - 1);
+            renderCalendar();
+        });
+
+        document.getElementById('calNextBtn').addEventListener('click', () => {
+            if (calView === 'monthly') calDate.setMonth(calDate.getMonth() + 1);
+            else if (calView === 'quarterly') calDate.setMonth(calDate.getMonth() + 3);
+            else calDate.setFullYear(calDate.getFullYear() + 1);
+            renderCalendar();
+        });
+
+        function getDayMap() {
+            const map = {};
+            trades.forEach(t => {
+                if (!map[t.date]) map[t.date] = { pnl: 0, trades: [] };
+                if (t.status !== 'Open') map[t.date].pnl += Number(t.pnl || 0);
+                map[t.date].trades.push(t);
+            });
+            return map;
+        }
+
+        function renderSummaryCards(list) {
+            const closed = list.filter(t => t.status !== 'Open');
+            const net = closed.reduce((s, t) => s + Number(t.pnl || 0), 0);
+            const wins = closed.filter(t => Number(t.pnl) > 0).length;
+            const wr = closed.length ? (wins / closed.length * 100).toFixed(1) : '0.0';
+            document.getElementById('calendarSummaryCard').innerHTML = `
+        <div class="surface-card border rounded-xl p-4"><p class="text-xs text-muted">Period Net PnL</p><p class="text-xl font-bold mt-1 ${net >= 0 ? 'text-emerald-500' : 'text-rose-500'}">${fmtMoney(net)}</p></div>
+        <div class="surface-card border rounded-xl p-4"><p class="text-xs text-muted">Closed Trades</p><p class="text-xl font-bold mt-1">${closed.length}</p></div>
+        <div class="surface-card border rounded-xl p-4"><p class="text-xs text-muted">Win Rate</p><p class="text-xl font-bold mt-1">${wr}%</p></div>
+        <div class="surface-card border rounded-xl p-4"><p class="text-xs text-muted">Open Trades</p><p class="text-xl font-bold mt-1 text-amber-500">${list.filter(t => t.status === 'Open').length}</p></div>
+      `;
+        }
+
+        function renderCalendar() {
+            const y = calDate.getFullYear(), m = calDate.getMonth(), dayMap = getDayMap();
+            const container = document.getElementById('calendarContainer');
+            if (calView === 'monthly') {
+                document.getElementById('calPeriodLabel').textContent = `${MONTHS[m]} ${y}`;
+                renderSummaryCards(trades.filter(t => t.date.startsWith(`${y}-${String(m + 1).padStart(2, '0')}`)));
+                container.innerHTML = buildMonthGrid(y, m, dayMap, false);
+            } else if (calView === 'quarterly') {
+                const q = Math.floor(m / 3);
+                document.getElementById('calPeriodLabel').textContent = `Q${q + 1} ${y}`;
+                document.querySelectorAll('.q-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.q) === q));
+                const qMonths = [q * 3, q * 3 + 1, q * 3 + 2];
+                const prefixes = qMonths.map(qm => `${y}-${String(qm + 1).padStart(2, '0')}`);
+                renderSummaryCards(trades.filter(t => prefixes.some(p => t.date.startsWith(p))));
+                container.innerHTML = `<div class="grid grid-cols-1 lg:grid-cols-3 gap-5">` + qMonths.map(qm => `<div><h4 class="text-sm font-semibold mb-2">${MONTHS[qm]} ${y}</h4>${buildMonthGrid(y, qm, dayMap, true)}</div>`).join('') + `</div>`;
+            } else {
+                document.getElementById('calPeriodLabel').textContent = `${y}`;
+                renderSummaryCards(trades.filter(t => t.date.startsWith(`${y}-`)));
+                container.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">` + MONTHS.map((name, idx) => {
+                    const pfx = `${y}-${String(idx + 1).padStart(2, '0')}`;
+                    const mTrades = trades.filter(t => t.date.startsWith(pfx) && t.status !== 'Open');
+                    const mPnl = mTrades.reduce((s, t) => s + Number(t.pnl || 0), 0);
+                    const cls = mTrades.length === 0 ? 'surface-border' : (mPnl >= 0 ? 'border-emerald-500/40 bg-emerald-500/5' : 'border-rose-500/40 bg-rose-500/5');
+                    return `<button onclick="calDate=new Date(${y},${idx},1);document.querySelector('[data-cal-view=monthly]').click();" class="text-left p-4 rounded-xl border ${cls} hover:border-blue-500 transition"><div class="flex justify-between items-center"><span class="font-semibold">${name}</span><span class="text-xs text-muted">${mTrades.length} tr</span></div><p class="text-lg font-bold mt-2 ${mTrades.length === 0 ? 'text-muted' : (mPnl >= 0 ? 'text-emerald-500' : 'text-rose-500')}">${mTrades.length ? fmtMoney(mPnl) : `${sym()}0.00`}</p></button>`;
+                }).join('') + `</div>`;
+            }
+        }
+
+        function buildMonthGrid(y, m, dayMap, compact) {
+            const firstDay = new Date(y, m, 1).getDay(), daysInMonth = new Date(y, m + 1, 0).getDate();
+            let html = `<div class="grid grid-cols-7 gap-1.5 text-center text-[11px] text-muted mb-1.5">` + DAYS.map(d => `<div>${compact ? d[0] : d}</div>`).join('') + `</div><div class="grid grid-cols-7 gap-1.5">`;
+            for (let i = 0; i < firstDay; i++) html += `<div></div>`;
+            for (let d = 1; d <= daysInMonth; d++) {
+                const key = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+                const info = dayMap[key];
+                let bg = 'surface-bg surface-border text-muted';
+                if (info) bg = info.pnl > 0 ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-400' : info.pnl < 0 ? 'bg-rose-500/15 border-rose-500/40 text-rose-400' : 'bg-amber-500/10 border-amber-500/30 text-amber-400';
+                html += `<button onclick="openDayModal('${key}')" class="${compact ? 'h-12 text-[10px]' : 'h-20 p-1.5 text-xs'} rounded-lg border ${bg} flex flex-col justify-between text-left hover:border-blue-400 transition"><span class="font-medium">${d}</span>${info ? `<span class="font-semibold truncate w-full">${compact ? (info.pnl >= 0 ? '+' : '-') : fmtMoney(info.pnl)}</span>` : ''}</button>`;
+            }
+            return html + `</div>`;
+        }
+
+        function openDayModal(dateStr) {
+            const dayTrades = trades.filter(t => t.date === dateStr);
+            if (!dayTrades.length) return;
+            document.getElementById('dayModalTitle').textContent = `Trades on ${dateStr}`;
+            document.getElementById('dayModalContent').innerHTML = dayTrades.map(t => `
+        <div class="p-3.5 rounded-xl surface-bg border surface-border flex flex-wrap justify-between items-center gap-3">
+          <div><div class="flex items-center gap-2"><strong>${t.ticker}</strong><span class="text-xs text-muted">${t.side} ${t.leverage || 1}x</span>${statusBadge(t.status)}</div><p class="text-xs text-muted mt-1">${t.notes || 'No notes'}</p></div>
+          <div class="text-right"><p class="font-bold ${t.pnl >= 0 ? 'text-emerald-500' : 'text-rose-500'}">${t.status === 'Open' ? 'Open' : fmtMoney(t.pnl)}</p>${t.image ? `<button onclick="openLightbox('${t.image}')" class="text-xs text-blue-400 hover:underline mt-1">View Chart</button>` : ''}</div>
+        </div>
+      `).join('');
+            document.getElementById('dayModal').classList.remove('hidden');
+        }
+        document.getElementById('closeDayModalBtn').onclick = () => document.getElementById('dayModal').classList.add('hidden');
+
+        // Journal Table
+        ['searchInput', 'filterMarket', 'filterStatus'].forEach(id => document.getElementById(id).addEventListener('input', renderJournal));
+
+        function renderJournal() {
+            const q = document.getElementById('searchInput').value.toLowerCase();
+            const mf = document.getElementById('filterMarket').value;
+            const sf = document.getElementById('filterStatus').value;
+            const list = trades.filter(t => (mf === 'All' || t.market === mf) && (sf === 'All' || t.status === sf)).filter(t => !q || t.ticker.toLowerCase().includes(q) || (t.notes || '').toLowerCase().includes(q)).sort((a, b) => b.date.localeCompare(a.date));
+            const tbody = document.getElementById('tradesTableBody');
+            if (!list.length) { tbody.innerHTML = `<tr><td colspan="9" class="px-4 py-8 text-center text-muted">No trades match your filters.</td></tr>`; return; }
+
+            tbody.innerHTML = list.map(t => {
+                const thumbHtml = t.image
+                    ? `<div class="inline-flex flex-col items-center gap-1"><img src="${t.image}" alt="${t.ticker} chart" onclick="openLightbox('${t.image}')" onerror="this.style.display='none';this.nextElementSibling.classList.remove('hidden');" class="w-16 h-10 object-cover rounded border surface-border cursor-zoom-in hover:border-blue-400" /><span class="hidden text-[10px] text-amber-400">Link error</span></div>`
+                    : `<span class="text-muted text-xs">—</span>`;
+                return `
+          <tr class="hover:opacity-95 transition">
+            <td class="px-4 py-3 whitespace-nowrap">${t.date}</td>
+            <td class="px-4 py-3"><div class="font-semibold">${t.ticker}</div><div class="text-[11px] text-muted">${t.market}</div></td>
+            <td class="px-4 py-3"><span class="${t.side === 'Long' ? 'text-emerald-500' : 'text-rose-500'} font-medium">${t.side}</span><span class="text-xs text-muted ml-1">${t.leverage || 1}x</span></td>
+            <td class="px-4 py-3">${statusBadge(t.status)}</td>
+            <td class="px-4 py-3 text-xs text-muted"><div>In: ${t.entry ?? '-'}</div><div>Out: ${t.exit ?? '-'}</div></td>
+            <td class="px-4 py-3 text-xs"><div class="text-rose-400">SL: ${t.sl ?? '-'}</div><div class="text-emerald-400">T: ${t.t1 ?? '-'} / ${t.t2 ?? '-'} / ${t.t3 ?? '-'}</div></td>
+            <td class="px-4 py-3 text-right font-semibold whitespace-nowrap ${t.status === 'Open' ? 'text-amber-500' : (t.pnl >= 0 ? 'text-emerald-500' : 'text-rose-500')}">${t.status === 'Open' ? 'Open' : fmtMoney(Number(t.pnl || 0))}</td>
+            <td class="px-4 py-3 text-center">${thumbHtml}</td>
+            <td class="px-4 py-3 text-right whitespace-nowrap space-x-2"><button onclick="editTrade('${t.id}')" class="text-xs text-muted hover:opacity-100">Edit</button><button onclick="deleteTrade('${t.id}')" class="text-xs text-rose-400 hover:text-rose-300">Delete</button></td>
+          </tr>
+        `;
+            }).join('');
+        }
+
+        // Add / Edit Modal
+        const modal = document.getElementById('tradeModal');
+        document.getElementById('openAddModalBtn').onclick = () => openTradeModal();
+        document.getElementById('closeModalBtn').onclick = () => modal.classList.add('hidden');
+        document.getElementById('cancelModalBtn').onclick = () => modal.classList.add('hidden');
+
+        function openTradeModal(trade = null) {
+            document.getElementById('tradeForm').reset();
+            currentImageData = '';
+            document.getElementById('imagePreviewWrap').classList.add('hidden');
+            document.getElementById('modalTitle').textContent = trade ? 'Edit Trade' : 'Log New Trade';
+            document.getElementById('tradeId').value = trade ? trade.id : '';
+            document.getElementById('fDate').value = trade ? trade.date : new Date().toISOString().slice(0, 10);
+            if (trade) {
+                document.getElementById('fTicker').value = trade.ticker;
+                document.getElementById('fMarket').value = trade.market;
+                document.getElementById('fSide').value = trade.side;
+                document.getElementById('fStatus').value = trade.status;
+                document.getElementById('fLeverage').value = trade.leverage || '';
+                document.getElementById('fEntry').value = trade.entry ?? '';
+                document.getElementById('fExit').value = trade.exit ?? '';
+                document.getElementById('fQty').value = trade.qty ?? '';
+                document.getElementById('fPnl').value = trade.pnl ?? '';
+                document.getElementById('fSL').value = trade.sl ?? '';
+                document.getElementById('fT1').value = trade.t1 ?? '';
+                document.getElementById('fT2').value = trade.t2 ?? '';
+                document.getElementById('fT3').value = trade.t3 ?? '';
+                document.getElementById('fNotes').value = trade.notes || '';
+                if (trade.image) {
+                    currentImageData = trade.image;
+                    if (!trade.image.startsWith('data:')) document.getElementById('fImageUrl').value = trade.image;
+                    document.getElementById('imagePreview').src = trade.image;
+                    document.getElementById('imagePreviewWrap').classList.remove('hidden');
+                }
+            }
+            modal.classList.remove('hidden');
+        }
+
+        document.getElementById('fImageFile').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    const maxW = 900, scale = Math.min(1, maxW / img.width);
+                    canvas.width = img.width * scale;
+                    canvas.height = img.height * scale;
+                    canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+                    currentImageData = canvas.toDataURL('image/jpeg', 0.68);
+                    document.getElementById('fImageUrl').value = '';
+                    document.getElementById('imagePreview').src = currentImageData;
+                    document.getElementById('imagePreviewWrap').classList.remove('hidden');
+                };
+                img.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+        });
+
+        document.getElementById('removeImgBtn').onclick = () => {
+            currentImageData = '';
+            document.getElementById('fImageFile').value = '';
+            document.getElementById('fImageUrl').value = '';
+            document.getElementById('imagePreviewWrap').classList.add('hidden');
+        };
+
+        document.getElementById('tradeForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('tradeId').value || 'tr_' + Date.now();
+            const side = document.getElementById('fSide').value;
+            const entry = parseFloat(document.getElementById('fEntry').value);
+            const exit = parseFloat(document.getElementById('fExit').value);
+            const qty = parseFloat(document.getElementById('fQty').value);
+            let pnl = parseFloat(document.getElementById('fPnl').value);
+            if (isNaN(pnl)) pnl = (!isNaN(entry) && !isNaN(exit) && !isNaN(qty)) ? (side === 'Long' ? exit - entry : entry - exit) * qty : 0;
+            const urlVal = document.getElementById('fImageUrl').value.trim();
+            const numOrNull = (elId) => { const v = parseFloat(document.getElementById(elId).value); return isNaN(v) ? null : v; };
+
+            const record = {
+                id, ticker: document.getElementById('fTicker').value.trim().toUpperCase(),
+                market: document.getElementById('fMarket').value, side, status: document.getElementById('fStatus').value,
+                date: document.getElementById('fDate').value, leverage: numOrNull('fLeverage') || 1,
+                entry: isNaN(entry) ? null : entry, exit: isNaN(exit) ? null : exit, qty: isNaN(qty) ? null : qty,
+                pnl: Number(pnl.toFixed(2)), sl: numOrNull('fSL'), t1: numOrNull('fT1'), t2: numOrNull('fT2'), t3: numOrNull('fT3'),
+                notes: document.getElementById('fNotes').value.trim(), image: urlVal || currentImageData || ''
+            };
+
+            const idx = trades.findIndex(t => t.id === id);
+            if (idx >= 0) trades[idx] = record;
+            else trades.push(record);
+            saveTrades();
+            if (window.cloudDB?.saveOne) await window.cloudDB.saveOne(record);
+            modal.classList.add('hidden');
+            renderDashboard(); renderCalendar(); renderJournal();
+        });
+
+        function editTrade(id) { const t = trades.find(x => x.id === id); if (t) openTradeModal(t); }
+        async function deleteTrade(id) {
+            if (!confirm('Delete this trade?')) return;
+            trades = trades.filter(x => x.id !== id);
+            saveTrades();
+            if (window.cloudDB?.deleteOne) await window.cloudDB.deleteOne(id);
+            renderDashboard(); renderCalendar(); renderJournal();
+        }
+
+        function openLightbox(src) {
+            document.getElementById('lightboxImg').src = src;
+            document.getElementById('lightboxModal').classList.remove('hidden');
+        }
+        document.getElementById('lightboxModal').onclick = () => document.getElementById('lightboxModal').classList.add('hidden');
+
+        // Data & Backup
+        document.getElementById('exportCsvBtn').onclick = () => {
+            const cols = ['date', 'ticker', 'market', 'side', 'status', 'leverage', 'entry', 'exit', 'qty', 'sl', 't1', 't2', 't3', 'pnl', 'notes', 'image'];
+            const rows = [cols.join(',')].concat(trades.map(t => cols.map(c => `"${String(t[c] ?? '').replace(/"/g, '""')}"`).join(',')));
+            downloadFile(rows.join('\n'), 'alphalog_trades.csv', 'text/csv');
+        };
+        document.getElementById('exportJsonBtn').onclick = () => downloadFile(JSON.stringify(trades, null, 2), 'alphalog_backup.json', 'application/json');
+        document.getElementById('importJsonInput').onchange = (e) => {
+            const file = e.target.files[0]; if (!file) return;
+            const r = new FileReader();
+            r.onload = async (ev) => {
+                try {
+                    const parsed = JSON.parse(ev.target.result);
+                    if (Array.isArray(parsed)) {
+                        trades = parsed; saveTrades();
+                        if (window.cloudDB?.replaceAll) await window.cloudDB.replaceAll(trades);
+                        renderDashboard(); renderCalendar(); renderJournal();
+                        alert('Backup imported successfully.');
+                    }
+                } catch { alert('Invalid JSON file.'); }
+            };
+            r.readAsText(file);
+        };
+        document.getElementById('loadSampleBtn').onclick = async () => {
+            if (!confirm('Replace current trades with sample data?')) return;
+            trades = [...SAMPLE_TRADES]; saveTrades();
+            if (window.cloudDB?.replaceAll) await window.cloudDB.replaceAll(trades);
+            renderDashboard(); renderCalendar(); renderJournal();
+        };
+        document.getElementById('clearAllBtn').onclick = async () => {
+            if (!confirm('Delete ALL trades permanently?')) return;
+            trades = []; saveTrades();
+            if (window.cloudDB?.replaceAll) await window.cloudDB.replaceAll([]);
+            renderDashboard(); renderCalendar(); renderJournal();
+        };
+        function downloadFile(content, filename, type) {
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob([content], { type }));
+            a.download = filename;
+            a.click();
+        }
+
+        // Init Journal
+        applyTheme(localStorage.getItem(THEME_KEY) || 'dark');
+    </script>
+
+    <!-- ==================== ORDER TICKET CALCULATOR LOGIC ==================== -->
     <script>
         (function () {
-            // DOM Elements
             const capitalEl = document.getElementById('capital');
             const capitalWordsEl = document.getElementById('capitalWords');
             const capitalChips = document.querySelectorAll('#capitalChips .chip-btn');
-
             const riskPctEl = document.getElementById('riskPct');
             const riskPctLabel = document.getElementById('riskPctLabel');
             const riskChips = document.querySelectorAll('#riskChips .chip-btn');
-
             const customRateRow = document.getElementById('customRateRow');
             const customRateEl = document.getElementById('customRate');
             const rateButtons = document.querySelectorAll('#rateToggle .chip-btn');
-
             const dirButtons = document.querySelectorAll('#dirGroup .pill-btn');
             const modeButtons = document.querySelectorAll('#modeGroup .pill-btn');
             const priceFields = document.getElementById('priceFields');
             const percentFields = document.getElementById('percentFields');
-
-            // Entry Tranche Elements
             const entryPresetBtns = document.querySelectorAll('#entryPresetGroup .chip-btn');
             const entryAllocTag = document.getElementById('entryAllocTag');
             const entry1PriceEl = document.getElementById('entry1Price');
@@ -1382,10 +2342,7 @@
             const entry1Pos = document.getElementById('entry1Pos');
             const entry2Pos = document.getElementById('entry2Pos');
             const entry3Pos = document.getElementById('entry3Pos');
-
             const stopPriceEl = document.getElementById('stopPrice');
-
-            // TP Elements
             const tp1PriceEl = document.getElementById('tp1Price');
             const tp2PriceEl = document.getElementById('tp2Price');
             const tp3PriceEl = document.getElementById('tp3Price');
@@ -1397,12 +2354,9 @@
             const tp3Box = document.getElementById('tp3Box');
             const tpPresetBtns = document.querySelectorAll('#tpPresetGroup .chip-btn');
             const tpAllocTag = document.getElementById('tpAllocTag');
-
             const includeFeesEl = document.getElementById('includeFees');
-
             const slPctEl = document.getElementById('slPct');
             const slPctSlider = document.getElementById('slPctSlider');
-
             const statusTag = document.getElementById('statusTag');
             const stamp = document.getElementById('stamp');
             const gaugeFill = document.getElementById('gaugeFill');
@@ -1415,214 +2369,118 @@
             const scalpLadderMeta = document.getElementById('scalpLadderMeta');
             const btnCopy = document.getElementById('btnCopy');
 
-            // State
-            let currentRate = 102;
-            let currentDirection = 'LONG';
-            let currentMode = 'price';
-            let lastCalculatedState = {};
-
+            let currentRate = 102, currentDirection = 'LONG', currentMode = 'price', lastCalculatedState = {};
             const SCALP_SL_STEPS = [0.1, 0.2, 0.3, 0.5, 0.75, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0];
 
-            function fmtInr(n) {
-                if (!isFinite(n) || isNaN(n)) n = 0;
-                return '₹' + Math.round(n).toLocaleString('en-IN');
-            }
-            function fmtUsd(n) {
-                if (!isFinite(n) || isNaN(n)) n = 0;
-                return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-            }
+            const fmtInr = (n) => (!isFinite(n) || isNaN(n)) ? '₹0' : '₹' + Math.round(n).toLocaleString('en-IN');
+            const fmtUsd = (n) => (!isFinite(n) || isNaN(n)) ? '$0.00' : '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
             function formatIndianWords(num) {
                 if (!num || num <= 0) return '₹0';
-                if (num >= 10000000) {
-                    const cr = num / 10000000;
-                    return `₹${cr % 1 === 0 ? cr : cr.toFixed(2)} Crore${cr > 1 ? 's' : ''}`;
-                }
-                if (num >= 100000) {
-                    const lk = num / 100000;
-                    return `₹${lk % 1 === 0 ? lk : lk.toFixed(2)} Lakh${lk > 1 ? 's' : ''}`;
-                }
-                if (num >= 1000) {
-                    const k = num / 1000;
-                    return `₹${k % 1 === 0 ? k : k.toFixed(1)}k`;
-                }
+                if (num >= 10000000) { const cr = num / 10000000; return `₹${cr % 1 === 0 ? cr : cr.toFixed(2)} Crore${cr > 1 ? 's' : ''}`; }
+                if (num >= 100000) { const lk = num / 100000; return `₹${lk % 1 === 0 ? lk : lk.toFixed(2)} Lakh${lk > 1 ? 's' : ''}`; }
+                if (num >= 1000) { const k = num / 1000; return `₹${k % 1 === 0 ? k : k.toFixed(1)}k`; }
                 return '₹' + num.toLocaleString('en-IN');
             }
 
-            function getRawCapital() {
-                return parseFloat(String(capitalEl.value).replace(/,/g, '')) || 0;
-            }
-
-            function syncCapitalChips(currentVal) {
-                capitalChips.forEach(btn => {
-                    btn.classList.toggle('active', parseFloat(btn.dataset.cap) === currentVal);
-                });
-            }
+            const getRawCapital = () => parseFloat(String(capitalEl.value).replace(/,/g, '')) || 0;
+            const syncCapitalChips = (val) => capitalChips.forEach(btn => btn.classList.toggle('active', parseFloat(btn.dataset.cap) === val));
 
             function updateScalpLadder(capital, riskPct, rate) {
                 const baseRiskInr = capital * (riskPct / 100);
                 const baseRiskUsd = rate > 0 ? baseRiskInr / rate : 0;
-
-                scalpLadderMeta.textContent =
-                    `Cap: ${fmtInr(capital)} · Risk: ${riskPct.toFixed(2)}% (${fmtInr(baseRiskInr)} / ${fmtUsd(baseRiskUsd)}) · Rate: ₹${rate}/$1`;
-
-                const rowsHtml = SCALP_SL_STEPS.map(sl => {
+                scalpLadderMeta.textContent = `Cap: ${fmtInr(capital)} · Risk: ${riskPct.toFixed(2)}% (${fmtInr(baseRiskInr)} / ${fmtUsd(baseRiskUsd)}) · Rate: ₹${rate}/$1`;
+                scalpLadderBody.innerHTML = SCALP_SL_STEPS.map(sl => {
                     const posInr = sl > 0 ? baseRiskInr / (sl / 100) : 0;
                     const posUsd = rate > 0 ? posInr / rate : 0;
                     const lev = capital > 0 ? posInr / capital : 0;
-                    return `
-                        <tr>
-                            <td><strong>${sl.toFixed(sl < 1 ? 2 : 1)}%</strong></td>
-                            <td>${fmtInr(baseRiskInr)}</td>
-                            <td>${fmtUsd(baseRiskUsd)}</td>
-                            <td class="pos-highlight">${fmtInr(posInr)}</td>
-                            <td class="pos-highlight">${fmtUsd(posUsd)}</td>
-                            <td>${lev.toFixed(2)}×</td>
-                        </tr>
-                    `;
+                    return `<tr><td><strong>${sl.toFixed(sl < 1 ? 2 : 1)}%</strong></td><td>${fmtInr(baseRiskInr)}</td><td>${fmtUsd(baseRiskUsd)}</td><td class="pos-highlight">${fmtInr(posInr)}</td><td class="pos-highlight">${fmtUsd(posUsd)}</td><td>${lev.toFixed(2)}×</td></tr>`;
                 }).join('');
-
-                scalpLadderBody.innerHTML = rowsHtml;
             }
 
             capitalEl.addEventListener('input', () => {
-                let clean = capitalEl.value.replace(/[^0-9]/g, '');
+                const clean = capitalEl.value.replace(/[^0-9]/g, '');
                 if (clean) {
-                    let num = parseInt(clean, 10);
+                    const num = parseInt(clean, 10);
                     capitalEl.value = num.toLocaleString('en-IN');
                     capitalWordsEl.textContent = formatIndianWords(num);
                     syncCapitalChips(num);
-                } else {
-                    capitalWordsEl.textContent = '₹0';
-                    syncCapitalChips(0);
-                }
+                } else { capitalWordsEl.textContent = '₹0'; syncCapitalChips(0); }
                 calculate();
             });
 
-            capitalChips.forEach(btn => {
-                btn.addEventListener('click', () => {
-                    const val = parseFloat(btn.dataset.cap);
-                    capitalEl.value = val.toLocaleString('en-IN');
-                    capitalWordsEl.textContent = formatIndianWords(val);
-                    syncCapitalChips(val);
-                    calculate();
-                });
-            });
+            capitalChips.forEach(btn => btn.addEventListener('click', () => {
+                const val = parseFloat(btn.dataset.cap);
+                capitalEl.value = val.toLocaleString('en-IN');
+                capitalWordsEl.textContent = formatIndianWords(val);
+                syncCapitalChips(val);
+                calculate();
+            }));
 
-            // Entry Strategy Presets
-            entryPresetBtns.forEach(btn => {
-                btn.addEventListener('click', () => {
-                    entryPresetBtns.forEach(b => b.classList.remove('active'));
-                    btn.classList.add('active');
-                    const [w1, w2, w3] = btn.dataset.strat.split(',').map(Number);
-                    entry1WeightEl.value = w1;
-                    entry2WeightEl.value = w2;
-                    entry3WeightEl.value = w3;
-                    calculate();
-                });
-            });
+            entryPresetBtns.forEach(btn => btn.addEventListener('click', () => {
+                entryPresetBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                const [w1, w2, w3] = btn.dataset.strat.split(',').map(Number);
+                entry1WeightEl.value = w1; entry2WeightEl.value = w2; entry3WeightEl.value = w3;
+                calculate();
+            }));
+            [entry1WeightEl, entry2WeightEl, entry3WeightEl].forEach(el => el.addEventListener('input', () => { entryPresetBtns.forEach(b => b.classList.remove('active')); calculate(); }));
 
-            [entry1WeightEl, entry2WeightEl, entry3WeightEl].forEach(el => {
-                el.addEventListener('input', () => {
-                    entryPresetBtns.forEach(b => b.classList.remove('active'));
-                    calculate();
-                });
-            });
-
-            // TP Distribution Presets
-            tpPresetBtns.forEach(btn => {
-                btn.addEventListener('click', () => {
-                    tpPresetBtns.forEach(b => b.classList.remove('active'));
-                    btn.classList.add('active');
-                    const [w1, w2, w3] = btn.dataset.tps.split(',').map(Number);
-                    tp1WeightEl.value = w1;
-                    tp2WeightEl.value = w2;
-                    tp3WeightEl.value = w3;
-                    calculate();
-                });
-            });
-
-            [tp1WeightEl, tp2WeightEl, tp3WeightEl].forEach(el => {
-                el.addEventListener('input', () => {
-                    tpPresetBtns.forEach(b => b.classList.remove('active'));
-                    calculate();
-                });
-            });
+            tpPresetBtns.forEach(btn => btn.addEventListener('click', () => {
+                tpPresetBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                const [w1, w2, w3] = btn.dataset.tps.split(',').map(Number);
+                tp1WeightEl.value = w1; tp2WeightEl.value = w2; tp3WeightEl.value = w3;
+                calculate();
+            }));
+            [tp1WeightEl, tp2WeightEl, tp3WeightEl].forEach(el => el.addEventListener('input', () => { tpPresetBtns.forEach(b => b.classList.remove('active')); calculate(); }));
 
             function setDirection(dir) {
                 currentDirection = dir;
-                dirButtons.forEach(b => {
-                    b.classList.toggle('active', b.dataset.dir === dir);
-                });
+                dirButtons.forEach(b => b.classList.toggle('active', b.dataset.dir === dir));
                 calculate();
             }
             dirButtons.forEach(btn => btn.addEventListener('click', () => setDirection(btn.dataset.dir)));
 
-            modeButtons.forEach(btn => {
-                btn.addEventListener('click', () => {
-                    modeButtons.forEach(b => b.classList.remove('active'));
-                    btn.classList.add('active');
-                    currentMode = btn.dataset.mode;
-                    if (currentMode === 'price') {
-                        priceFields.classList.remove('hidden');
-                        percentFields.classList.add('hidden');
-                    } else {
-                        priceFields.classList.add('hidden');
-                        percentFields.classList.remove('hidden');
-                    }
-                    calculate();
-                });
-            });
-
-            rateButtons.forEach(btn => {
-                btn.addEventListener('click', () => {
-                    rateButtons.forEach(b => b.classList.remove('active'));
-                    btn.classList.add('active');
-                    if (btn.dataset.rate === 'custom') {
-                        customRateRow.classList.remove('hidden');
-                        currentRate = parseFloat(customRateEl.value) || 0;
-                        customRateEl.focus();
-                    } else {
-                        customRateRow.classList.add('hidden');
-                        currentRate = parseFloat(btn.dataset.rate);
-                    }
-                    calculate();
-                });
-            });
-
-            customRateEl.addEventListener('input', () => {
-                currentRate = parseFloat(customRateEl.value) || 0;
+            modeButtons.forEach(btn => btn.addEventListener('click', () => {
+                modeButtons.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentMode = btn.dataset.mode;
+                priceFields.classList.toggle('hidden', currentMode !== 'price');
+                percentFields.classList.toggle('hidden', currentMode === 'price');
                 calculate();
-            });
+            }));
+
+            rateButtons.forEach(btn => btn.addEventListener('click', () => {
+                rateButtons.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                if (btn.dataset.rate === 'custom') {
+                    customRateRow.classList.remove('hidden');
+                    currentRate = parseFloat(customRateEl.value) || 0;
+                    customRateEl.focus();
+                } else {
+                    customRateRow.classList.add('hidden');
+                    currentRate = parseFloat(btn.dataset.rate);
+                }
+                calculate();
+            }));
+            customRateEl.addEventListener('input', () => { currentRate = parseFloat(customRateEl.value) || 0; calculate(); });
 
             function setRiskPreset(val) {
                 riskPctEl.value = val;
-                riskChips.forEach(b => {
-                    b.classList.toggle('active', parseFloat(b.dataset.risk) === parseFloat(val));
-                });
+                riskChips.forEach(b => b.classList.toggle('active', parseFloat(b.dataset.risk) === parseFloat(val)));
                 calculate();
             }
             riskChips.forEach(btn => btn.addEventListener('click', () => setRiskPreset(btn.dataset.risk)));
-
             riskPctEl.addEventListener('input', () => {
                 const val = parseFloat(riskPctEl.value);
                 riskChips.forEach(b => b.classList.toggle('active', parseFloat(b.dataset.risk) === val));
                 calculate();
             });
 
-            slPctSlider.addEventListener('input', () => {
-                slPctEl.value = parseFloat(slPctSlider.value).toFixed(2);
-                calculate();
-            });
-            slPctEl.addEventListener('input', () => {
-                const v = parseFloat(slPctEl.value);
-                if (!isNaN(v)) {
-                    slPctSlider.value = Math.min(Math.max(v, 0.1), 20);
-                }
-                calculate();
-            });
+            slPctSlider.addEventListener('input', () => { slPctEl.value = parseFloat(slPctSlider.value).toFixed(2); calculate(); });
+            slPctEl.addEventListener('input', () => { const v = parseFloat(slPctEl.value); if (!isNaN(v)) slPctSlider.value = Math.min(Math.max(v, 0.1), 20); calculate(); });
 
-            // Calculation Engine
             function calculate() {
                 const capital = getRawCapital();
                 const riskPct = parseFloat(riskPctEl.value) || 0;
@@ -1634,49 +2492,25 @@
 
                 const riskAmountInr = capital * (riskPct / 100);
                 const riskAmountUsd = rate > 0 ? riskAmountInr / rate : 0;
-
-                let isValidTrade = true;
-                let validationMsg = 'Sized';
+                let isValidTrade = true, validationMsg = 'Sized';
 
                 const stop = parseFloat(stopPriceEl.value) || 0;
-                const tp1 = parseFloat(tp1PriceEl.value) || 0;
-                const tp2 = parseFloat(tp2PriceEl.value) || 0;
-                const tp3 = parseFloat(tp3PriceEl.value) || 0;
-
-                // Entry Tranche Weights
-                const ew1 = Math.max(0, parseFloat(entry1WeightEl.value) || 0);
-                const ew2 = Math.max(0, parseFloat(entry2WeightEl.value) || 0);
-                const ew3 = Math.max(0, parseFloat(entry3WeightEl.value) || 0);
+                const tp1 = parseFloat(tp1PriceEl.value) || 0, tp2 = parseFloat(tp2PriceEl.value) || 0, tp3 = parseFloat(tp3PriceEl.value) || 0;
+                const ew1 = Math.max(0, parseFloat(entry1WeightEl.value) || 0), ew2 = Math.max(0, parseFloat(entry2WeightEl.value) || 0), ew3 = Math.max(0, parseFloat(entry3WeightEl.value) || 0);
                 const totalEntryWeight = ew1 + ew2 + ew3;
 
                 entryAllocTag.textContent = `${Math.round(totalEntryWeight)}% alloc`;
                 entryAllocTag.className = Math.abs(totalEntryWeight - 100) > 0.5 ? 'alloc-tag warn' : 'alloc-tag ok';
+                entry1Box.classList.toggle('inactive', ew1 <= 0); entry2Box.classList.toggle('inactive', ew2 <= 0); entry3Box.classList.toggle('inactive', ew3 <= 0);
+                entry1SubTag.textContent = ew1 > 0 ? `${ew1}%` : 'Off'; entry2SubTag.textContent = ew2 > 0 ? `${ew2}%` : 'Off'; entry3SubTag.textContent = ew3 > 0 ? `${ew3}%` : 'Off';
 
-                entry1Box.classList.toggle('inactive', ew1 <= 0);
-                entry2Box.classList.toggle('inactive', ew2 <= 0);
-                entry3Box.classList.toggle('inactive', ew3 <= 0);
-                entry1SubTag.textContent = ew1 > 0 ? `${ew1}%` : 'Off';
-                entry2SubTag.textContent = ew2 > 0 ? `${ew2}%` : 'Off';
-                entry3SubTag.textContent = ew3 > 0 ? `${ew3}%` : 'Off';
-
-                // TP Weights
-                const tw1 = Math.max(0, parseFloat(tp1WeightEl.value) || 0);
-                const tw2 = Math.max(0, parseFloat(tp2WeightEl.value) || 0);
-                const tw3 = Math.max(0, parseFloat(tp3WeightEl.value) || 0);
+                const tw1 = Math.max(0, parseFloat(tp1WeightEl.value) || 0), tw2 = Math.max(0, parseFloat(tp2WeightEl.value) || 0), tw3 = Math.max(0, parseFloat(tp3WeightEl.value) || 0);
                 const totalTpWeight = tw1 + tw2 + tw3;
-
                 tpAllocTag.textContent = `${Math.round(totalTpWeight)}% alloc`;
                 tpAllocTag.className = Math.abs(totalTpWeight - 100) > 0.5 ? 'alloc-tag warn' : 'alloc-tag ok';
+                tp1Box.classList.toggle('inactive', tw1 <= 0); tp2Box.classList.toggle('inactive', tw2 <= 0); tp3Box.classList.toggle('inactive', tw3 <= 0);
 
-                tp1Box.classList.toggle('inactive', tw1 <= 0);
-                tp2Box.classList.toggle('inactive', tw2 <= 0);
-                tp3Box.classList.toggle('inactive', tw3 <= 0);
-
-                let totalUnits = 0;
-                let totalPositionUsd = 0;
-                let blendedEntry = 0;
-                let effectiveSlPct = 0;
-
+                let totalUnits = 0, totalPositionUsd = 0, blendedEntry = 0, effectiveSlPct = 0;
                 const entries = [
                     { price: parseFloat(entry1PriceEl.value) || 0, weight: ew1, unitsEl: entry1Units, posEl: entry1Pos, id: 'E1', units: 0, posUsd: 0, posInr: 0 },
                     { price: parseFloat(entry2PriceEl.value) || 0, weight: ew2, unitsEl: entry2Units, posEl: entry2Pos, id: 'E2', units: 0, posUsd: 0, posInr: 0 },
@@ -1688,55 +2522,27 @@
                         entries.forEach(leg => {
                             if (leg.weight > 0 && leg.price > 0) {
                                 if (currentDirection === 'LONG' && leg.price <= stop) {
-                                    isValidTrade = false;
-                                    validationMsg = `${leg.id} must be above SL`;
-                                    leg.unitsEl.textContent = 'Qty: Invalid';
-                                    leg.posEl.textContent = 'Size: $0.00 (₹0)';
+                                    isValidTrade = false; validationMsg = `${leg.id} must be above SL`; leg.unitsEl.textContent = 'Qty: Invalid'; leg.posEl.textContent = 'Size: $0.00 (₹0)';
                                 } else if (currentDirection === 'SHORT' && leg.price >= stop) {
-                                    isValidTrade = false;
-                                    validationMsg = `${leg.id} must be below SL`;
-                                    leg.unitsEl.textContent = 'Qty: Invalid';
-                                    leg.posEl.textContent = 'Size: $0.00 (₹0)';
+                                    isValidTrade = false; validationMsg = `${leg.id} must be below SL`; leg.unitsEl.textContent = 'Qty: Invalid'; leg.posEl.textContent = 'Size: $0.00 (₹0)';
                                 } else {
                                     const slDist = Math.abs(leg.price - stop);
                                     const legRiskUsd = riskAmountUsd * (leg.weight / 100);
                                     const legUnits = slDist > 0 ? legRiskUsd / slDist : 0;
                                     const legPosUsd = legUnits * leg.price;
-                                    const legPosInr = legPosUsd * rate;
-
-                                    leg.units = legUnits;
-                                    leg.posUsd = legPosUsd;
-                                    leg.posInr = legPosInr;
-
-                                    totalUnits += legUnits;
-                                    totalPositionUsd += legPosUsd;
-
-                                    let uStr = legUnits >= 100 ? legUnits.toFixed(2) : (legUnits >= 1 ? legUnits.toFixed(4) : legUnits.toFixed(6));
+                                    leg.units = legUnits; leg.posUsd = legPosUsd; leg.posInr = legPosUsd * rate;
+                                    totalUnits += legUnits; totalPositionUsd += legPosUsd;
+                                    const uStr = legUnits >= 100 ? legUnits.toFixed(2) : (legUnits >= 1 ? legUnits.toFixed(4) : legUnits.toFixed(6));
                                     leg.unitsEl.textContent = `Qty: ${uStr} units`;
-                                    leg.posEl.textContent = `Size: ${fmtUsd(legPosUsd)} (${fmtInr(legPosInr)})`;
+                                    leg.posEl.textContent = `Size: ${fmtUsd(legPosUsd)} (${fmtInr(leg.posInr)})`;
                                 }
-                            } else {
-                                leg.unitsEl.textContent = 'Qty: — units';
-                                leg.posEl.textContent = 'Size: $0.00 (₹0)';
-                            }
+                            } else { leg.unitsEl.textContent = 'Qty: — units'; leg.posEl.textContent = 'Size: $0.00 (₹0)'; }
                         });
-
-                        if (totalUnits > 0) {
-                            blendedEntry = totalPositionUsd / totalUnits;
-                            effectiveSlPct = (Math.abs(blendedEntry - stop) / blendedEntry) * 100;
-                        }
-                    } else {
-                        entries.forEach(l => {
-                            l.unitsEl.textContent = 'Qty: — units';
-                            l.posEl.textContent = 'Size: $0.00 (₹0)';
-                        });
-                    }
-                } else { // % Distance Mode
+                        if (totalUnits > 0) { blendedEntry = totalPositionUsd / totalUnits; effectiveSlPct = (Math.abs(blendedEntry - stop) / blendedEntry) * 100; }
+                    } else { entries.forEach(l => { l.unitsEl.textContent = 'Qty: — units'; l.posEl.textContent = 'Size: $0.00 (₹0)'; }); }
+                } else {
                     effectiveSlPct = parseFloat(slPctEl.value) || 0;
-                    if (effectiveSlPct > 0) {
-                        const posInr = riskAmountInr / (effectiveSlPct / 100);
-                        totalPositionUsd = rate > 0 ? posInr / rate : 0;
-                    }
+                    if (effectiveSlPct > 0) { totalPositionUsd = rate > 0 ? (riskAmountInr / (effectiveSlPct / 100)) / rate : 0; }
                 }
 
                 const positionInr = totalPositionUsd * rate;
@@ -1744,77 +2550,47 @@
                 const feeCostUsd = totalPositionUsd * roundTripFeePct;
                 document.getElementById('feeSummary').textContent = `Est. Cost: ${fmtUsd(feeCostUsd)}`;
 
-                let breakEvenPrice = 0;
                 if (blendedEntry > 0) {
-                    breakEvenPrice = currentDirection === 'LONG'
-                        ? blendedEntry * (1 + roundTripFeePct)
-                        : blendedEntry * (1 - roundTripFeePct);
-                    document.getElementById('beSub').textContent = `Break-Even: $${breakEvenPrice < 1 ? breakEvenPrice.toFixed(4) : breakEvenPrice.toFixed(2)}`;
-                } else {
-                    document.getElementById('beSub').textContent = 'Break-Even: $—';
-                }
+                    const be = currentDirection === 'LONG' ? blendedEntry * (1 + roundTripFeePct) : blendedEntry * (1 - roundTripFeePct);
+                    document.getElementById('beSub').textContent = `Break-Even: $${be < 1 ? be.toFixed(4) : be.toFixed(2)}`;
+                } else { document.getElementById('beSub').textContent = 'Break-Even: $—'; }
 
-                // Take-Profit & Blended R:R calculations against blended entry
-                let weightedProfitUsd = 0;
-                let activeAllocWeight = 0;
+                let weightedProfitUsd = 0, activeAllocWeight = 0;
                 const slDistUsd = Math.abs(blendedEntry - stop);
-
                 function calcTp(tpVal, weightPct, labelElId) {
                     const labelEl = document.getElementById(labelElId);
-                    if (weightPct <= 0 || !tpVal) {
-                        labelEl.textContent = weightPct > 0 ? '1:—' : '0%';
-                        return null;
-                    }
+                    if (weightPct <= 0 || !tpVal) { labelEl.textContent = weightPct > 0 ? '1:—' : '0%'; return; }
                     if (blendedEntry > 0 && stop > 0 && tpVal > 0) {
                         const isTpValid = currentDirection === 'LONG' ? tpVal > blendedEntry : tpVal < blendedEntry;
                         if (isTpValid && slDistUsd > 0) {
                             const targetDist = Math.abs(tpVal - blendedEntry);
-                            const ratio = targetDist / slDistUsd;
-                            labelEl.textContent = `1:${ratio.toFixed(2)}`;
+                            labelEl.textContent = `1:${(targetDist / slDistUsd).toFixed(2)}`;
                             weightedProfitUsd += (totalUnits * (weightPct / 100)) * targetDist;
                             activeAllocWeight += weightPct;
-                            return ratio;
+                            return;
                         }
                     }
                     labelEl.textContent = '1:—';
-                    return null;
                 }
-
-                calcTp(tp1, tw1, 'tp1Rr');
-                calcTp(tp2, tw2, 'tp2Rr');
-                calcTp(tp3, tw3, 'tp3Rr');
+                calcTp(tp1, tw1, 'tp1Rr'); calcTp(tp2, tw2, 'tp2Rr'); calcTp(tp3, tw3, 'tp3Rr');
 
                 const netProfitUsd = Math.max(0, weightedProfitUsd - feeCostUsd);
-                const netProfitInr = netProfitUsd * rate;
                 document.getElementById('profitVal').textContent = fmtUsd(netProfitUsd);
-                document.getElementById('profitInr').textContent = fmtInr(netProfitInr);
-
-                if (riskAmountUsd > 0 && activeAllocWeight > 0) {
-                    const netBlendedRr = netProfitUsd / (riskAmountUsd + feeCostUsd);
-                    document.getElementById('rrVal').textContent = `1 : ${netBlendedRr.toFixed(2)}`;
-                } else {
-                    document.getElementById('rrVal').textContent = '1 : —';
-                }
+                document.getElementById('profitInr').textContent = fmtInr(netProfitUsd * rate);
+                document.getElementById('rrVal').textContent = (riskAmountUsd > 0 && activeAllocWeight > 0) ? `1 : ${(netProfitUsd / (riskAmountUsd + feeCostUsd)).toFixed(2)}` : '1 : —';
 
                 const posPctOfCapital = capital > 0 ? (positionInr / capital) * 100 : 0;
                 const effectiveLev = capital > 0 ? (positionInr / capital) : 0;
-
-                // Safer leverage cap: buffer SL by 1.45x + 0.4%, capped at 60x
-                let maxSafeLev = 0;
                 const liqBufferPct = (effectiveSlPct * 1.45) + 0.4;
-                if (effectiveSlPct > 0 && isValidTrade) {
-                    maxSafeLev = Math.max(1, Math.min(60, Math.floor(100 / liqBufferPct)));
-                }
+                const maxSafeLev = (effectiveSlPct > 0 && isValidTrade) ? Math.max(1, Math.min(60, Math.floor(100 / liqBufferPct))) : 0;
 
-                // Results Updates
                 document.getElementById('riskInr').textContent = fmtInr(riskAmountInr + (feeCostUsd * rate));
                 document.getElementById('riskUsd').textContent = fmtUsd(riskAmountUsd + feeCostUsd);
                 document.getElementById('posUsd').textContent = fmtUsd(totalPositionUsd);
                 document.getElementById('posInr').textContent = fmtInr(positionInr);
 
                 if (totalUnits > 0) {
-                    let qtyStr = totalUnits >= 100 ? totalUnits.toFixed(2) : (totalUnits >= 1 ? totalUnits.toFixed(4) : totalUnits.toFixed(6));
-                    document.getElementById('qtyVal').textContent = qtyStr;
+                    document.getElementById('qtyVal').textContent = totalUnits >= 100 ? totalUnits.toFixed(2) : (totalUnits >= 1 ? totalUnits.toFixed(4) : totalUnits.toFixed(6));
                     document.getElementById('qtySub').textContent = `Avg: $${blendedEntry < 1 ? blendedEntry.toFixed(4) : blendedEntry.toFixed(2)}`;
                 } else {
                     document.getElementById('qtyVal').textContent = '—';
@@ -1823,123 +2599,52 @@
 
                 posPctEl.textContent = posPctOfCapital >= 10 ? posPctOfCapital.toFixed(1) + '%' : posPctOfCapital.toFixed(2) + '%';
                 const leverageNote = document.getElementById('leverageNote');
-                if (posPctOfCapital > 100) {
-                    leverageNote.textContent = `${effectiveLev.toFixed(2)}× effective lev`;
-                    levCard.classList.add('alert-lev');
-                } else {
-                    leverageNote.textContent = effectiveLev > 0 ? `${effectiveLev.toFixed(2)}× effective (spot)` : 'no leverage needed';
-                    levCard.classList.remove('alert-lev');
-                }
+                if (posPctOfCapital > 100) { leverageNote.textContent = `${effectiveLev.toFixed(2)}× effective lev`; levCard.classList.add('alert-lev'); }
+                else { leverageNote.textContent = effectiveLev > 0 ? `${effectiveLev.toFixed(2)}× effective (spot)` : 'no leverage needed'; levCard.classList.remove('alert-lev'); }
 
-                if (maxSafeLev > 0 && isValidTrade) {
-                    maxSafeLevVal.textContent = `≤ ${maxSafeLev}×`;
-                    maxSafeLevSub.textContent = `Buffer ~${liqBufferPct.toFixed(2)}% (cap 60×)`;
-                } else {
-                    maxSafeLevVal.textContent = '—';
-                    maxSafeLevSub.textContent = 'set stop-loss';
-                }
+                if (maxSafeLev > 0 && isValidTrade) { maxSafeLevVal.textContent = `≤ ${maxSafeLev}×`; maxSafeLevSub.textContent = `Buffer ~${liqBufferPct.toFixed(2)}% (cap 60×)`; }
+                else { maxSafeLevVal.textContent = '—'; maxSafeLevSub.textContent = 'set stop-loss'; }
 
-                const gaugePct = Math.min((riskPct / 5) * 100, 100);
-                gaugeFill.style.width = gaugePct + '%';
+                gaugeFill.style.width = Math.min((riskPct / 5) * 100, 100) + '%';
                 gaugeText.textContent = riskPct.toFixed(2) + '%';
 
-                if (!isValidTrade) {
-                    stamp.className = 'stamp warn show';
-                    stamp.textContent = 'Invalid Setup';
-                    statusTag.textContent = validationMsg;
-                    statusTag.style.color = 'var(--red)';
-                    statusTag.style.borderColor = 'var(--red)';
-                } else if (effectiveLev > maxSafeLev && maxSafeLev > 0) {
-                    gaugeFill.classList.add('over');
-                    stamp.className = 'stamp warn show';
-                    stamp.textContent = 'Overleveraged';
-                    statusTag.textContent = 'Size exceeds safe cap';
-                    statusTag.style.color = 'var(--red)';
-                    statusTag.style.borderColor = 'var(--red)';
-                } else if (riskPct > 2) {
-                    gaugeFill.classList.add('over');
-                    stamp.className = 'stamp warn show';
-                    stamp.textContent = 'High Risk';
-                    statusTag.textContent = 'Risk > 2%';
-                    statusTag.style.color = 'var(--red)';
-                    statusTag.style.borderColor = 'var(--red)';
-                } else {
-                    gaugeFill.classList.remove('over');
-                    stamp.className = 'stamp ok show';
-                    stamp.textContent = 'Sized';
-                    statusTag.textContent = capital > 0 ? `${currentDirection} Ready` : 'Awaiting entry';
-                    statusTag.style.color = '';
-                    statusTag.style.borderColor = '';
-                }
+                if (!isValidTrade) { stamp.className = 'stamp warn show'; stamp.textContent = 'Invalid Setup'; statusTag.textContent = validationMsg; statusTag.style.color = 'var(--red)'; statusTag.style.borderColor = 'var(--red)'; }
+                else if (effectiveLev > maxSafeLev && maxSafeLev > 0) { gaugeFill.classList.add('over'); stamp.className = 'stamp warn show'; stamp.textContent = 'Overleveraged'; statusTag.textContent = 'Size exceeds safe cap'; statusTag.style.color = 'var(--red)'; statusTag.style.borderColor = 'var(--red)'; }
+                else if (riskPct > 2) { gaugeFill.classList.add('over'); stamp.className = 'stamp warn show'; stamp.textContent = 'High Risk'; statusTag.textContent = 'Risk > 2%'; statusTag.style.color = 'var(--red)'; statusTag.style.borderColor = 'var(--red)'; }
+                else { gaugeFill.classList.remove('over'); stamp.className = 'stamp ok show'; stamp.textContent = 'Sized'; statusTag.textContent = capital > 0 ? `${currentDirection} Ready` : 'Awaiting entry'; statusTag.style.color = ''; statusTag.style.borderColor = ''; }
 
-                document.getElementById('footnote').innerHTML =
-                    `Blended SL: ${effectiveSlPct.toFixed(2)}% · Rate: ₹${rate}/$1`;
+                document.getElementById('footnote').innerHTML = `Blended SL: ${effectiveSlPct.toFixed(2)}% · Rate: ₹${rate}/$1`;
 
                 lastCalculatedState = {
-                    direction: currentDirection,
-                    capitalInr: fmtInr(capital),
-                    riskPct: riskPct.toFixed(2),
-                    riskInr: fmtInr(riskAmountInr + (feeCostUsd * rate)),
-                    riskUsd: fmtUsd(riskAmountUsd + feeCostUsd),
-                    totalPosUsd: fmtUsd(totalPositionUsd),
-                    totalPosInr: fmtInr(positionInr),
+                    direction: currentDirection, capitalInr: fmtInr(capital), riskPct: riskPct.toFixed(2),
+                    riskInr: fmtInr(riskAmountInr + (feeCostUsd * rate)), riskUsd: fmtUsd(riskAmountUsd + feeCostUsd),
+                    totalPosUsd: fmtUsd(totalPositionUsd), totalPosInr: fmtInr(positionInr),
                     totalUnits: totalUnits > 0 ? (totalUnits >= 100 ? totalUnits.toFixed(2) : totalUnits.toFixed(4)) : null,
-                    blendedEntry: blendedEntry > 0 ? blendedEntry.toFixed(4) : null,
-                    stop: stop > 0 ? stop : null,
-                    activeEntries: entries.filter(e => e.weight > 0 && e.price > 0).map(e => ({
-                        id: e.id,
-                        weight: e.weight,
-                        price: e.price,
-                        posUsd: fmtUsd(e.posUsd),
-                        posInr: fmtInr(e.posInr),
-                        units: e.units >= 100 ? e.units.toFixed(2) : (e.units >= 1 ? e.units.toFixed(4) : e.units.toFixed(6))
-                    })),
-                    tp1: (tw1 > 0 && tp1 > 0) ? `${tw1}% @ $${tp1}` : null,
-                    tp2: (tw2 > 0 && tp2 > 0) ? `${tw2}% @ $${tp2}` : null,
-                    tp3: (tw3 > 0 && tp3 > 0) ? `${tw3}% @ $${tp3}` : null,
-                    netProfitUsd: fmtUsd(netProfitUsd),
-                    slPct: effectiveSlPct.toFixed(2),
-                    effectiveLev: effectiveLev.toFixed(2),
-                    maxSafeLev: maxSafeLev > 0 ? `${maxSafeLev}x` : 'N/A'
+                    blendedEntry: blendedEntry > 0 ? blendedEntry.toFixed(4) : null, stop: stop > 0 ? stop : null,
+                    activeEntries: entries.filter(e => e.weight > 0 && e.price > 0).map(e => ({ id: e.id, weight: e.weight, price: e.price, posUsd: fmtUsd(e.posUsd), posInr: fmtInr(e.posInr), units: e.units >= 100 ? e.units.toFixed(2) : (e.units >= 1 ? e.units.toFixed(4) : e.units.toFixed(6)) })),
+                    tp1: (tw1 > 0 && tp1 > 0) ? `${tw1}% @ $${tp1}` : null, tp2: (tw2 > 0 && tp2 > 0) ? `${tw2}% @ $${tp2}` : null, tp3: (tw3 > 0 && tp3 > 0) ? `${tw3}% @ $${tp3}` : null,
+                    netProfitUsd: fmtUsd(netProfitUsd), slPct: effectiveSlPct.toFixed(2), effectiveLev: effectiveLev.toFixed(2), maxSafeLev: maxSafeLev > 0 ? `${maxSafeLev}x` : 'N/A'
                 };
             }
 
             function copyTicketSummary() {
                 const s = lastCalculatedState;
-                let summary = `📋 [ORDER TICKET] ${s.direction}\n`;
-                summary += `• Risk: ${s.riskInr} (${s.riskUsd}) — ${s.riskPct}%\n`;
-                summary += `• Total Size: ${s.totalPosUsd} (${s.totalPosInr})\n`;
-                summary += `• Invalidation (SL): $${s.stop} (Blended SL: -${s.slPct}%)\n`;
-
+                let summary = `📋 [ORDER TICKET] ${s.direction}\n• Risk: ${s.riskInr} (${s.riskUsd}) — ${s.riskPct}%\n• Total Size: ${s.totalPosUsd} (${s.totalPosInr})\n• Invalidation (SL): $${s.stop} (Blended SL: -${s.slPct}%)\n`;
                 if (s.activeEntries && s.activeEntries.length > 0) {
-                    summary += `• Tranche Orders:\n`;
-                    s.activeEntries.forEach(e => {
-                        summary += `   - ${e.id} (${e.weight}%): Size ${e.posUsd} (${e.posInr}) | Qty: ${e.units} @ $${e.price}\n`;
-                    });
-                    summary += `   - Blended Entry: $${s.blendedEntry} | Total Qty: ${s.totalUnits}\n`;
+                    summary += `• Tranche Orders:\n` + s.activeEntries.map(e => `   - ${e.id} (${e.weight}%): Size ${e.posUsd} (${e.posInr}) | Qty: ${e.units} @ $${e.price}`).join('\n') + `\n   - Blended Entry: $${s.blendedEntry} | Total Qty: ${s.totalUnits}\n`;
                 }
-
                 const targets = [s.tp1, s.tp2, s.tp3].filter(Boolean);
-                if (targets.length > 0) {
-                    summary += `• Targets: ${targets.join(' | ')}\n`;
-                    summary += `• Est. Net Return: ${s.netProfitUsd}\n`;
-                }
+                if (targets.length > 0) summary += `• Targets: ${targets.join(' | ')}\n• Est. Net Return: ${s.netProfitUsd}\n`;
                 summary += `• Effective Lev: ${s.effectiveLev}x | Max Safe Lev: ${s.maxSafeLev}`;
-
-                navigator.clipboard.writeText(summary).then(() => {
-                    const orig = btnCopy.textContent;
-                    btnCopy.textContent = '✅ Copied!';
-                    setTimeout(() => btnCopy.textContent = orig, 1800);
-                });
+                navigator.clipboard.writeText(summary).then(() => { const orig = btnCopy.textContent; btnCopy.textContent = '✅ Copied!'; setTimeout(() => btnCopy.textContent = orig, 1800); });
             }
-
             btnCopy.addEventListener('click', copyTicketSummary);
 
             window.addEventListener('keydown', (e) => {
+                const calcTab = document.getElementById('tab-calculator');
+                if (!calcTab || calcTab.classList.contains('hidden')) return;
                 if (e.altKey && !e.ctrlKey && !e.metaKey) {
-                    const code = e.code;
-                    const key = e.key ? e.key.toLowerCase() : '';
-
+                    const code = e.code, key = e.key ? e.key.toLowerCase() : '';
                     if (code === 'KeyL' || key === 'l') { e.preventDefault(); setDirection('LONG'); }
                     else if (code === 'KeyS' || key === 's') { e.preventDefault(); setDirection('SHORT'); }
                     else if (code === 'KeyC' || key === 'c') { e.preventDefault(); copyTicketSummary(); }
@@ -1950,25 +2655,12 @@
                 }
             }, true);
 
-            [
-                entry1PriceEl, entry2PriceEl, entry3PriceEl,
-                entry1WeightEl, entry2WeightEl, entry3WeightEl,
-                stopPriceEl,
-                tp1PriceEl, tp2PriceEl, tp3PriceEl,
-                tp1WeightEl, tp2WeightEl, tp3WeightEl,
-                includeFeesEl
-            ].forEach(el => {
-                el.addEventListener('input', calculate);
-            });
+            [entry1PriceEl, entry2PriceEl, entry3PriceEl, entry1WeightEl, entry2WeightEl, entry3WeightEl, stopPriceEl, tp1PriceEl, tp2PriceEl, tp3PriceEl, tp1WeightEl, tp2WeightEl, tp3WeightEl, includeFeesEl].forEach(el => el.addEventListener('input', calculate));
 
-            // Initial defaults: ₹15,000 capital, 1.0% risk
             capitalEl.value = '15,000';
             capitalWordsEl.textContent = formatIndianWords(15000);
-            entry1PriceEl.value = 0.7388;
-            entry2PriceEl.value = 0.7320;
-            entry3PriceEl.value = 0.7290;
-            stopPriceEl.value = 0.7280;
-            tp1PriceEl.value = 0.7585;
+            entry1PriceEl.value = 0.7388; entry2PriceEl.value = 0.7320; entry3PriceEl.value = 0.7290;
+            stopPriceEl.value = 0.7280; tp1PriceEl.value = 0.7585;
             calculate();
         })();
     </script>
