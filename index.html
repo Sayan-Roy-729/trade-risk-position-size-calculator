@@ -9,7 +9,7 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link
-        href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700&family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap"
+        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap"
         rel="stylesheet">
     <script>
         tailwind.config = {
@@ -33,19 +33,6 @@
             --text: #0f172a;
             --muted: #64748b;
             --grid: rgba(15, 23, 42, 0.08);
-            /* Order Ticket Calculator tokens */
-            --ink: #0b1220;
-            --ink-2: #141f33;
-            --paper: #f2ead8;
-            --paper-2: #e9dfc7;
-            --paper-line: #c9b98f;
-            --teal: #1f8a70;
-            --teal-deep: #155e4d;
-            --red: #b23a2e;
-            --gold: #a97c2f;
-            --ink-text: #1c1710;
-            --calc-muted: #7a715c;
-            --paper-muted: #9c9273;
         }
 
         html.dark {
@@ -62,6 +49,10 @@
             color: var(--text);
             font-family: Inter, system-ui, -apple-system, sans-serif;
             transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        .mono {
+            font-family: 'JetBrains Mono', ui-monospace, monospace;
         }
 
         .surface-bg {
@@ -103,822 +94,34 @@
 
         .cal-btn.active,
         .eq-filter.active,
-        .q-btn.active {
+        .q-btn.active,
+        .calc-pill.active,
+        .calc-chip.active {
             background-color: #3b82f6;
+            color: #ffffff;
+            border-color: #3b82f6;
+        }
+
+        .calc-pill.long.active {
+            background-color: #10b981;
+            border-color: #10b981;
+            color: #052e16;
+        }
+
+        .calc-pill.short.active {
+            background-color: #ef4444;
+            border-color: #ef4444;
             color: #ffffff;
         }
 
-        /* ==================== SCOPED ORDER TICKET CALCULATOR ==================== */
-        .calc-scope {
-            font-family: 'Inter', sans-serif;
-        }
-
-        .calc-scope .masthead {
-            max-width: 1200px;
-            margin: 0 auto 20px;
-            text-align: center;
-        }
-
-        .calc-scope .masthead .eyebrow {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 11px;
-            letter-spacing: 0.28em;
-            text-transform: uppercase;
-            color: var(--gold);
-            margin-bottom: 6px;
-        }
-
-        .calc-scope .masthead h2 {
-            font-family: 'Fraunces', serif;
-            font-weight: 600;
-            font-size: clamp(24px, 3.8vw, 34px);
-            margin: 0 0 6px;
-            letter-spacing: -0.01em;
-            color: var(--text);
-        }
-
-        .calc-scope .masthead p {
-            font-size: 13px;
-            color: var(--muted);
-            max-width: 660px;
-            margin: 0 auto;
-            line-height: 1.5;
-        }
-
-        .calc-scope .desk {
-            max-width: 1280px;
-            margin: 0 auto;
-        }
-
-        .calc-scope .ticket-wrapper {
-            background: var(--paper);
-            color: var(--ink-text);
-            border-radius: 16px;
-            position: relative;
-            box-shadow: 0 28px 60px -28px rgba(0, 0, 0, 0.55);
-            display: grid;
-            grid-template-columns: 1.15fr auto 0.95fr;
-            overflow: hidden;
-            border: 1px solid var(--paper-line);
-        }
-
-        @media (max-width:1024px) {
-            .calc-scope .ticket-wrapper {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        .calc-scope .ticket-main {
-            display: flex;
-            flex-direction: column;
-            background: var(--paper);
-            min-width: 0;
-        }
-
-        .calc-scope .ticket-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            padding: 20px 26px 14px;
-            border-bottom: 1.5px dashed var(--paper-line);
-            flex-wrap: wrap;
-            gap: 12px;
-        }
-
-        .calc-scope .ticket-id {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 11px;
-            color: var(--paper-muted);
-            letter-spacing: 0.05em;
-        }
-
-        .calc-scope .ticket-title {
-            font-family: 'Fraunces', serif;
-            font-weight: 600;
-            font-size: 21px;
-            margin-top: 2px;
-            color: var(--ink-text);
-        }
-
-        .calc-scope .ticket-tag {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 10.5px;
-            letter-spacing: 0.12em;
-            text-transform: uppercase;
-            color: var(--teal-deep);
-            border: 1.5px solid var(--teal-deep);
-            padding: 4px 10px;
-            border-radius: 3px;
-            white-space: nowrap;
-        }
-
-        .calc-scope .control-strip {
-            background: #e5dbc1;
-            padding: 10px 26px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 1.5px solid var(--paper-line);
-            gap: 12px;
-            flex-wrap: wrap;
-        }
-
-        .calc-scope .pill-group {
-            display: flex;
-            background: var(--paper);
-            padding: 3px;
-            border-radius: 6px;
-            border: 1px solid var(--paper-line);
-        }
-
-        .calc-scope .pill-btn {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 11px;
-            font-weight: 600;
-            padding: 5px 12px;
-            border: none;
-            background: transparent;
-            color: var(--calc-muted);
-            border-radius: 4px;
-            cursor: pointer;
-            transition: all 0.15s ease;
-        }
-
-        .calc-scope .pill-btn.active {
-            background: var(--ink);
-            color: var(--paper);
-        }
-
-        .calc-scope .pill-btn.long.active {
-            background: var(--teal-deep);
-            color: var(--paper);
-        }
-
-        .calc-scope .pill-btn.short.active {
-            background: var(--red);
-            color: var(--paper);
-        }
-
-        .calc-scope .ticket-body {
-            padding: 20px 26px 22px;
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 16px 20px;
-        }
-
-        @media (max-width:640px) {
-            .calc-scope .ticket-body {
-                grid-template-columns: 1fr;
-                padding: 16px;
-            }
-
-            .calc-scope .ticket-top,
-            .calc-scope .control-strip {
-                padding: 14px 16px;
-            }
-        }
-
-        .calc-scope .field {
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-            min-width: 0;
-        }
-
-        .calc-scope .field.full {
-            grid-column: 1 / -1;
-        }
-
-        .calc-scope .field label {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 11px;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-            color: var(--calc-muted);
-            display: flex;
-            justify-content: space-between;
-            align-items: baseline;
-        }
-
-        .calc-scope .field label .hint {
-            text-transform: none;
-            letter-spacing: 0;
-            color: var(--paper-muted);
-            font-size: 11px;
-        }
-
-        .calc-scope .badge-words {
-            background: #e2d7ba;
-            color: var(--teal-deep);
-            font-family: 'JetBrains Mono', monospace;
-            font-weight: 700;
-            font-size: 11px;
-            padding: 2px 7px;
-            border-radius: 4px;
-            border: 1px solid var(--paper-line);
-        }
-
-        .calc-scope .input-row {
-            position: relative;
-            display: flex;
-            align-items: center;
-            border-bottom: 2px solid var(--paper-line);
-            padding-bottom: 4px;
-            transition: border-color 0.15s ease;
-            width: 100%;
-        }
-
-        .calc-scope .input-row:focus-within {
-            border-color: var(--teal-deep);
-        }
-
-        .calc-scope .input-row .prefix {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 15px;
-            color: var(--paper-muted);
-            margin-right: 6px;
-        }
-
-        .calc-scope .input-row input[type="number"],
-        .calc-scope .input-row input[type="text"] {
-            flex: 1;
-            width: 100%;
-            min-width: 0;
-            border: none;
-            background: transparent;
-            outline: none;
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 16px;
-            font-weight: 600;
-            color: var(--ink-text);
-            -moz-appearance: textfield;
-        }
-
-        .calc-scope .input-row input[type="number"]::-webkit-outer-spin-button,
-        .calc-scope .input-row input[type="number"]::-webkit-inner-spin-button {
+        input[type="number"]::-webkit-outer-spin-button,
+        input[type="number"]::-webkit-inner-spin-button {
             -webkit-appearance: none;
             margin: 0;
         }
 
-        .calc-scope .input-row .suffix {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 12px;
-            color: var(--paper-muted);
-        }
-
-        .calc-scope .chip-group {
-            display: flex;
-            gap: 5px;
-            flex-wrap: wrap;
-        }
-
-        .calc-scope .chip-btn {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 11px;
-            padding: 4px 8px;
-            border-radius: 4px;
-            border: 1.2px solid var(--paper-line);
-            background: transparent;
-            color: var(--ink-text);
-            cursor: pointer;
-            transition: all 0.15s ease;
-            white-space: nowrap;
-        }
-
-        .calc-scope .chip-btn:hover {
-            border-color: var(--teal-deep);
-        }
-
-        .calc-scope .chip-btn.active {
-            background: var(--teal-deep);
-            border-color: var(--teal-deep);
-            color: var(--paper);
-        }
-
-        .calc-scope .slider-row {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .calc-scope .slider-row input[type="range"] {
-            flex: 1;
-            accent-color: var(--teal-deep);
-            height: 4px;
-        }
-
-        .calc-scope .precise-input {
-            display: flex;
-            align-items: center;
-            gap: 3px;
-            border-bottom: 2px solid var(--paper-line);
-            padding: 2px 2px 3px;
-            min-width: 68px;
-        }
-
-        .calc-scope .precise-input input[type="number"] {
-            width: 48px;
-            border: none;
-            background: transparent;
-            outline: none;
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 15px;
-            font-weight: 700;
-            color: var(--ink-text);
-            text-align: right;
+        input[type="number"] {
             -moz-appearance: textfield;
-        }
-
-        .calc-scope .module-head {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 8px;
-            margin-bottom: 4px;
-        }
-
-        .calc-scope .alloc-tag {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 10.5px;
-            font-weight: 700;
-            padding: 2px 7px;
-            border-radius: 4px;
-            border: 1px solid var(--paper-line);
-            background: #e2d7ba;
-        }
-
-        .calc-scope .alloc-tag.ok {
-            color: var(--teal-deep);
-        }
-
-        .calc-scope .alloc-tag.warn {
-            color: var(--red);
-            border-color: var(--red);
-        }
-
-        .calc-scope .multi-grid {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 10px;
-            margin-top: 4px;
-            width: 100%;
-        }
-
-        @media (max-width:640px) {
-            .calc-scope .multi-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        .calc-scope .card-box {
-            background: rgba(0, 0, 0, 0.025);
-            border: 1px solid var(--paper-line);
-            border-radius: 6px;
-            padding: 8px 10px;
-            min-width: 0;
-            transition: opacity 0.2s ease;
-        }
-
-        .calc-scope .card-box.inactive {
-            opacity: 0.45;
-        }
-
-        .calc-scope .card-box-head {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 10px;
-            font-weight: 700;
-            color: var(--teal-deep);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 6px;
-            gap: 4px;
-        }
-
-        .calc-scope .weight-wrap {
-            display: inline-flex;
-            align-items: center;
-            background: var(--paper);
-            border: 1px solid var(--paper-line);
-            border-radius: 3px;
-            padding: 1px 4px;
-        }
-
-        .calc-scope .weight-wrap input[type="number"] {
-            width: 28px;
-            border: none;
-            background: transparent;
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 10.5px;
-            font-weight: 700;
-            color: var(--ink-text);
-            text-align: right;
-            outline: none;
-            -moz-appearance: textfield;
-        }
-
-        .calc-scope .sub-metrics-wrap {
-            display: flex;
-            flex-direction: column;
-            gap: 1px;
-            margin-top: 5px;
-        }
-
-        .calc-scope .sub-metric {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 10px;
-            color: var(--calc-muted);
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        .calc-scope .sub-metric.highlight {
-            font-weight: 700;
-            color: var(--ink-text);
-        }
-
-        .calc-scope .fee-bar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            background: #e2d7ba;
-            padding: 8px 14px;
-            border-radius: 6px;
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 11px;
-            color: var(--ink-text);
-            flex-wrap: wrap;
-            gap: 8px;
-        }
-
-        .calc-scope .fee-bar label {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            cursor: pointer;
-            text-transform: none;
-            letter-spacing: 0;
-            color: var(--ink-text);
-        }
-
-        .calc-scope .fee-bar input[type="checkbox"] {
-            accent-color: var(--teal-deep);
-            cursor: pointer;
-        }
-
-        .calc-scope .custom-rate {
-            margin-top: 6px;
-        }
-
-        .calc-scope .perforation {
-            position: relative;
-            width: 0;
-            border-left: 2px dashed var(--paper-line);
-            background: var(--paper-2);
-        }
-
-        .calc-scope .perforation::before,
-        .calc-scope .perforation::after {
-            content: "";
-            position: absolute;
-            width: 22px;
-            height: 22px;
-            background: var(--bg);
-            border-radius: 50%;
-            left: -11px;
-        }
-
-        .calc-scope .perforation::before {
-            top: -11px;
-        }
-
-        .calc-scope .perforation::after {
-            bottom: -11px;
-        }
-
-        @media (max-width:1024px) {
-            .calc-scope .perforation {
-                width: 100%;
-                height: 0;
-                border-left: none;
-                border-top: 2px dashed var(--paper-line);
-            }
-
-            .calc-scope .perforation::before,
-            .calc-scope .perforation::after {
-                top: -11px;
-                bottom: auto;
-            }
-
-            .calc-scope .perforation::before {
-                left: -11px;
-            }
-
-            .calc-scope .perforation::after {
-                left: auto;
-                right: -11px;
-            }
-        }
-
-        .calc-scope .stub {
-            background: var(--paper-2);
-            padding: 22px 24px;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            gap: 14px;
-            min-width: 0;
-        }
-
-        .calc-scope .stub-head {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 8px;
-            border-bottom: 1.5px dashed var(--paper-line);
-            padding-bottom: 12px;
-        }
-
-        .calc-scope .stub-head h3 {
-            font-family: 'Fraunces', serif;
-            font-size: 18px;
-            font-weight: 600;
-            margin: 0;
-            color: var(--ink-text);
-        }
-
-        .calc-scope .stamp {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 10.5px;
-            font-weight: 700;
-            letter-spacing: 0.1em;
-            text-transform: uppercase;
-            padding: 4px 10px;
-            border-radius: 4px;
-            border: 2px solid currentColor;
-            transform: rotate(-2deg);
-            opacity: 0;
-            transition: opacity 0.25s ease;
-        }
-
-        .calc-scope .stamp.show {
-            opacity: 1;
-        }
-
-        .calc-scope .stamp.ok {
-            color: var(--teal-deep);
-        }
-
-        .calc-scope .stamp.warn {
-            color: var(--red);
-        }
-
-        .calc-scope .results-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-        }
-
-        @media (max-width:480px) {
-            .calc-scope .results-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        .calc-scope .result-card {
-            background: var(--paper);
-            border: 1.5px solid var(--paper-line);
-            border-radius: 8px;
-            padding: 11px 13px;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            min-width: 0;
-        }
-
-        .calc-scope .result-card.full-width {
-            grid-column: 1 / -1;
-        }
-
-        .calc-scope .result-card .rc-label {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 9.5px;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-            color: var(--paper-muted);
-            margin-bottom: 4px;
-        }
-
-        .calc-scope .result-card .rc-value {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 18px;
-            font-weight: 700;
-            color: var(--ink-text);
-            line-height: 1.15;
-        }
-
-        .calc-scope .result-card .rc-sub {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 11px;
-            color: var(--calc-muted);
-            margin-top: 3px;
-        }
-
-        .calc-scope .result-card.primary {
-            background: var(--teal-deep);
-            border-color: var(--teal-deep);
-        }
-
-        .calc-scope .result-card.primary .rc-label {
-            color: rgba(242, 234, 216, 0.75);
-        }
-
-        .calc-scope .result-card.primary .rc-value {
-            color: var(--paper);
-            font-size: 22px;
-        }
-
-        .calc-scope .result-card.primary .rc-sub {
-            color: rgba(242, 234, 216, 0.85);
-        }
-
-        .calc-scope .result-card.alert-lev {
-            border-color: var(--red);
-            background: #fdf3f2;
-        }
-
-        .calc-scope .result-card.alert-lev .rc-sub {
-            color: var(--red);
-            font-weight: 600;
-        }
-
-        .calc-scope .gauge-wrap {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            background: var(--paper);
-            border: 1.5px solid var(--paper-line);
-            border-radius: 8px;
-            padding: 10px 14px;
-        }
-
-        .calc-scope .gauge-track {
-            flex: 1;
-            height: 7px;
-            background: #ddd2ae;
-            border-radius: 6px;
-            overflow: hidden;
-        }
-
-        .calc-scope .gauge-fill {
-            height: 100%;
-            background: var(--teal-deep);
-            width: 0%;
-            transition: width 0.3s ease, background 0.3s ease;
-        }
-
-        .calc-scope .gauge-fill.over {
-            background: var(--red);
-        }
-
-        .calc-scope .gauge-label {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 10.5px;
-            color: var(--calc-muted);
-            white-space: nowrap;
-        }
-
-        .calc-scope .actions-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 10px;
-            flex-wrap: wrap;
-            padding-top: 4px;
-            border-top: 1.5px dashed var(--paper-line);
-        }
-
-        .calc-scope .btn-copy {
-            width: 100%;
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 11.5px;
-            font-weight: 600;
-            padding: 10px 16px;
-            background: var(--ink);
-            color: var(--paper);
-            border: none;
-            border-radius: 6px;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-        }
-
-        .calc-scope .btn-copy:hover {
-            background: var(--ink-2);
-        }
-
-        .calc-scope .footnote {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 10.5px;
-            color: var(--paper-muted);
-            line-height: 1.4;
-        }
-
-        .calc-scope .scalp-panel {
-            margin-top: 22px;
-            background: var(--paper);
-            color: var(--ink-text);
-            border-radius: 14px;
-            padding: 18px 22px;
-            border: 1px solid var(--paper-line);
-            box-shadow: 0 20px 44px -26px rgba(0, 0, 0, 0.45);
-        }
-
-        .calc-scope .scalp-head {
-            display: flex;
-            justify-content: space-between;
-            align-items: baseline;
-            flex-wrap: wrap;
-            gap: 10px;
-            margin-bottom: 12px;
-            border-bottom: 1.5px dashed var(--paper-line);
-            padding-bottom: 10px;
-        }
-
-        .calc-scope .scalp-head h3 {
-            font-family: 'Fraunces', serif;
-            font-size: 18px;
-            margin: 0;
-            color: var(--ink-text);
-        }
-
-        .calc-scope .scalp-meta {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 11px;
-            color: var(--calc-muted);
-        }
-
-        .calc-scope .table-wrap {
-            overflow-x: auto;
-        }
-
-        .calc-scope table.scalp-table {
-            width: 100%;
-            border-collapse: collapse;
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 11.5px;
-        }
-
-        .calc-scope table.scalp-table th {
-            text-align: left;
-            padding: 8px 10px;
-            font-size: 10px;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-            color: var(--calc-muted);
-            background: #e5dbc1;
-            border-bottom: 1.5px solid var(--paper-line);
-            white-space: nowrap;
-        }
-
-        .calc-scope table.scalp-table td {
-            padding: 7px 10px;
-            border-bottom: 1px solid rgba(201, 185, 143, 0.45);
-            color: var(--ink-text);
-            white-space: nowrap;
-        }
-
-        .calc-scope table.scalp-table tbody tr:hover {
-            background: rgba(21, 94, 77, 0.07);
-        }
-
-        .calc-scope table.scalp-table td.pos-highlight {
-            font-weight: 700;
-            color: var(--teal-deep);
-        }
-
-        .calc-scope .hotkey-legend {
-            display: flex;
-            gap: 12px;
-            justify-content: center;
-            flex-wrap: wrap;
-            margin-top: 18px;
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 10.5px;
-            color: var(--muted);
-        }
-
-        .calc-scope .hotkey-legend kbd {
-            background: rgba(59, 130, 246, 0.12);
-            padding: 2px 6px;
-            border-radius: 3px;
-            border: 1px solid var(--border);
-            color: var(--text);
         }
     </style>
 </head>
@@ -986,32 +189,32 @@
             <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
                 <div class="surface-card border rounded-xl p-4">
                     <p class="text-xs text-muted uppercase tracking-wider">Net PnL</p>
-                    <p id="kpi-net-pnl" class="text-2xl font-bold mt-1">₹0.00</p>
+                    <p id="kpi-net-pnl" class="text-2xl font-bold mt-1 mono">₹0.00</p>
                     <p id="kpi-total-trades" class="text-xs text-muted mt-1">0 closed trades</p>
                 </div>
                 <div class="surface-card border rounded-xl p-4">
                     <p class="text-xs text-muted uppercase tracking-wider">Win Rate</p>
-                    <p id="kpi-win-rate" class="text-2xl font-bold mt-1">0%</p>
+                    <p id="kpi-win-rate" class="text-2xl font-bold mt-1 mono">0%</p>
                     <p id="kpi-win-loss-count" class="text-xs text-muted mt-1">0W / 0L / 0BE</p>
                 </div>
                 <div class="surface-card border rounded-xl p-4">
                     <p class="text-xs text-muted uppercase tracking-wider">Profit Factor</p>
-                    <p id="kpi-profit-factor" class="text-2xl font-bold mt-1">0.00</p>
+                    <p id="kpi-profit-factor" class="text-2xl font-bold mt-1 mono">0.00</p>
                     <p id="kpi-avg-rr" class="text-xs text-muted mt-1">Avg W/L: 0.00</p>
                 </div>
                 <div class="surface-card border rounded-xl p-4">
                     <p class="text-xs text-muted uppercase tracking-wider">Max Drawdown</p>
-                    <p id="kpi-max-dd" class="text-2xl font-bold mt-1 text-rose-500">₹0.00</p>
+                    <p id="kpi-max-dd" class="text-2xl font-bold mt-1 mono text-rose-500">₹0.00</p>
                     <p class="text-xs text-muted mt-1">Peak-to-trough</p>
                 </div>
                 <div class="surface-card border rounded-xl p-4">
                     <p class="text-xs text-muted uppercase tracking-wider">Best / Worst Day</p>
-                    <p id="kpi-best-day" class="text-sm font-semibold mt-1.5 text-emerald-500">₹0.00</p>
-                    <p id="kpi-worst-day" class="text-sm font-semibold text-rose-500">₹0.00</p>
+                    <p id="kpi-best-day" class="text-sm font-semibold mt-1.5 mono text-emerald-500">₹0.00</p>
+                    <p id="kpi-worst-day" class="text-sm font-semibold mono text-rose-500">₹0.00</p>
                 </div>
                 <div class="surface-card border rounded-xl p-4">
                     <p class="text-xs text-muted uppercase tracking-wider">Open Trades</p>
-                    <p id="kpi-open-trades" class="text-2xl font-bold mt-1 text-amber-500">0</p>
+                    <p id="kpi-open-trades" class="text-2xl font-bold mt-1 mono text-amber-500">0</p>
                     <p class="text-xs text-muted mt-1">Active positions</p>
                 </div>
             </div>
@@ -1156,341 +359,496 @@
             </div>
         </section>
 
-        <!-- ==================== POSITION SIZE CALCULATOR TAB ==================== -->
-        <section id="tab-calculator" class="tab-section hidden calc-scope">
-            <div class="masthead">
-                <div class="eyebrow">Risk Desk · Advanced Sizing</div>
-                <h2>Order Ticket</h2>
-                <p>Precision sizing desk with partial scaled entries, individual tranche position sizing, dynamic target
-                    allocations, leverage caps, and instant scalping SL ladder.</p>
+        <!-- ==================== CALCULATOR TAB (THEMED) ==================== -->
+        <section id="tab-calculator" class="tab-section hidden space-y-6">
+            <div class="flex flex-wrap items-end justify-between gap-3">
+                <div>
+                    <p class="text-xs font-semibold uppercase tracking-widest text-blue-400 mono">Risk Desk · Position
+                        Sizing</p>
+                    <h2 class="text-2xl font-bold tracking-tight mt-0.5">Order Ticket Calculator</h2>
+                    <p class="text-sm text-muted">Scaled entries, tranche sizing, dynamic target allocations, max safe
+                        leverage, scalp ladder, and Forex session windows.</p>
+                </div>
+                <span id="statusTag"
+                    class="px-3 py-1 rounded-full text-xs font-semibold mono border border-emerald-500/40 bg-emerald-500/15 text-emerald-400">Ready</span>
             </div>
 
-            <div class="desk">
-                <div class="ticket-wrapper">
-                    <div class="ticket-main">
-                        <div class="ticket-top">
-                            <div>
-                                <div class="ticket-id" id="ticketId">TICKET NO. — LIVE</div>
-                                <div class="ticket-title">Position Size Worksheet</div>
-                            </div>
-                            <div class="ticket-tag" id="statusTag">Ready</div>
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Inputs Column -->
+                <div class="lg:col-span-7 surface-card border rounded-2xl overflow-hidden flex flex-col">
+                    <div
+                        class="px-5 py-3.5 border-b surface-border surface-bg flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center surface-card border rounded-lg p-1 gap-1" id="dirGroup">
+                            <button type="button"
+                                class="calc-pill long active px-3 py-1.5 rounded-md text-xs font-semibold mono transition"
+                                data-dir="LONG">▲ Long (Alt+L)</button>
+                            <button type="button"
+                                class="calc-pill short px-3 py-1.5 rounded-md text-xs font-semibold mono transition"
+                                data-dir="SHORT">▼ Short (Alt+S)</button>
                         </div>
-
-                        <div class="control-strip">
-                            <div class="pill-group" id="dirGroup">
-                                <button type="button" class="pill-btn long active" data-dir="LONG">▲ Long
-                                    (Alt+L)</button>
-                                <button type="button" class="pill-btn short" data-dir="SHORT">▼ Short (Alt+S)</button>
-                            </div>
-                            <div class="pill-group" id="modeGroup">
-                                <button type="button" class="pill-btn active" data-mode="price">Price Mode</button>
-                                <button type="button" class="pill-btn" data-mode="percent">% Distance</button>
-                            </div>
-                        </div>
-
-                        <div class="ticket-body">
-                            <div class="field">
-                                <label for="capital">Trading Capital <span class="badge-words"
-                                        id="capitalWords">₹15k</span></label>
-                                <div class="chip-group" id="capitalChips" style="margin-bottom:2px;">
-                                    <button type="button" class="chip-btn" data-cap="10000">10K</button>
-                                    <button type="button" class="chip-btn active" data-cap="15000">15K</button>
-                                    <button type="button" class="chip-btn" data-cap="50000">50K</button>
-                                    <button type="button" class="chip-btn" data-cap="100000">1L</button>
-                                    <button type="button" class="chip-btn" data-cap="200000">2L</button>
-                                    <button type="button" class="chip-btn" data-cap="500000">5L</button>
-                                    <button type="button" class="chip-btn" data-cap="1000000">10L</button>
-                                </div>
-                                <div class="input-row">
-                                    <span class="prefix">₹</span>
-                                    <input type="text" id="capital" placeholder="15,000" inputmode="numeric">
-                                </div>
-                            </div>
-
-                            <div class="field">
-                                <label>Exchange Rate <span class="hint">₹ per $1</span></label>
-                                <div class="chip-group" id="rateToggle" style="margin-bottom:2px;">
-                                    <button type="button" class="chip-btn" data-rate="85">₹85</button>
-                                    <button type="button" class="chip-btn" data-rate="90">₹90</button>
-                                    <button type="button" class="chip-btn active" data-rate="102">₹102</button>
-                                    <button type="button" class="chip-btn" data-rate="106">₹106</button>
-                                    <button type="button" class="chip-btn" data-rate="custom">Custom</button>
-                                </div>
-                                <div class="input-row custom-rate hidden" id="customRateRow">
-                                    <span class="prefix">₹</span>
-                                    <input type="number" id="customRate" placeholder="e.g. 104.5" min="0" step="0.01"
-                                        inputmode="decimal">
-                                    <span class="suffix">/ $1</span>
-                                </div>
-                            </div>
-
-                            <div class="field full">
-                                <label>Risk Per Trade <span class="hint" id="riskPctLabel">1.00%</span></label>
-                                <div class="chip-group" id="riskChips" style="margin-bottom:6px;">
-                                    <button type="button" class="chip-btn" data-risk="0.5">0.5% (Alt+1)</button>
-                                    <button type="button" class="chip-btn" data-risk="0.9">0.9% (Alt+2)</button>
-                                    <button type="button" class="chip-btn active" data-risk="1.0">1.0% (Alt+3)</button>
-                                    <button type="button" class="chip-btn" data-risk="1.4">1.4% (Alt+4)</button>
-                                    <button type="button" class="chip-btn" data-risk="1.9">1.90%</button>
-                                    <button type="button" class="chip-btn" data-risk="2.0">2.0%</button>
-                                </div>
-                                <div class="slider-row">
-                                    <input type="range" id="riskPct" min="0.1" max="10" step="0.05" value="1.0">
-                                </div>
-                            </div>
-
-                            <div id="priceFields" class="field full" style="display:contents;">
-                                <div class="field full">
-                                    <div class="module-head">
-                                        <label style="margin:0;">Entry Strategy <span class="hint">Single or Scaled
-                                                Limits</span></label>
-                                        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                                            <div class="chip-group" id="entryPresetGroup">
-                                                <button type="button" class="chip-btn active" data-strat="100,0,0">100%
-                                                    Single</button>
-                                                <button type="button" class="chip-btn" data-strat="50,50,0">50/50
-                                                    Split</button>
-                                                <button type="button" class="chip-btn" data-strat="40,60,0">40/60
-                                                    Split</button>
-                                                <button type="button" class="chip-btn"
-                                                    data-strat="33.3,33.3,33.4">33/33/34 Scale</button>
-                                            </div>
-                                            <span class="alloc-tag ok" id="entryAllocTag">100% alloc</span>
-                                        </div>
-                                    </div>
-                                    <div class="multi-grid">
-                                        <div class="card-box" id="entry1Box">
-                                            <div class="card-box-head">
-                                                <div style="display:flex; align-items:center; gap:4px;"><span>Entry
-                                                        1</span>
-                                                    <div class="weight-wrap"><input type="number" id="entry1Weight"
-                                                            value="100" min="0" max="100" step="5"><span>%</span></div>
-                                                </div>
-                                                <span id="entry1SubTag">Full</span>
-                                            </div>
-                                            <div class="input-row"><span class="prefix">$</span><input type="number"
-                                                    id="entry1Price" placeholder="0.7388" step="any"
-                                                    inputmode="decimal"></div>
-                                            <div class="sub-metrics-wrap">
-                                                <div class="sub-metric highlight" id="entry1Pos">Size: $0.00 (₹0)</div>
-                                                <div class="sub-metric" id="entry1Units">Qty: — units</div>
-                                            </div>
-                                        </div>
-
-                                        <div class="card-box inactive" id="entry2Box">
-                                            <div class="card-box-head">
-                                                <div style="display:flex; align-items:center; gap:4px;"><span>Entry
-                                                        2</span>
-                                                    <div class="weight-wrap"><input type="number" id="entry2Weight"
-                                                            value="0" min="0" max="100" step="5"><span>%</span></div>
-                                                </div>
-                                                <span id="entry2SubTag">Off</span>
-                                            </div>
-                                            <div class="input-row"><span class="prefix">$</span><input type="number"
-                                                    id="entry2Price" placeholder="0.7320" step="any"
-                                                    inputmode="decimal"></div>
-                                            <div class="sub-metrics-wrap">
-                                                <div class="sub-metric highlight" id="entry2Pos">Size: $0.00 (₹0)</div>
-                                                <div class="sub-metric" id="entry2Units">Qty: — units</div>
-                                            </div>
-                                        </div>
-
-                                        <div class="card-box inactive" id="entry3Box">
-                                            <div class="card-box-head">
-                                                <div style="display:flex; align-items:center; gap:4px;"><span>Entry
-                                                        3</span>
-                                                    <div class="weight-wrap"><input type="number" id="entry3Weight"
-                                                            value="0" min="0" max="100" step="5"><span>%</span></div>
-                                                </div>
-                                                <span id="entry3SubTag">Off</span>
-                                            </div>
-                                            <div class="input-row"><span class="prefix">$</span><input type="number"
-                                                    id="entry3Price" placeholder="0.7290" step="any"
-                                                    inputmode="decimal"></div>
-                                            <div class="sub-metrics-wrap">
-                                                <div class="sub-metric highlight" id="entry3Pos">Size: $0.00 (₹0)</div>
-                                                <div class="sub-metric" id="entry3Units">Qty: — units</div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="field full">
-                                    <label for="stopPrice">Shared Stop-Loss Price <span class="hint">Invalidation for
-                                            all entries</span></label>
-                                    <div class="input-row"><span class="prefix">$</span><input type="number"
-                                            id="stopPrice" placeholder="0.7280" step="any" inputmode="decimal"></div>
-                                </div>
-
-                                <div class="field full">
-                                    <div class="module-head">
-                                        <label style="margin:0;">Take-Profit Targets <span class="hint">Partial Exit
-                                                Distribution</span></label>
-                                        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                                            <div class="chip-group" id="tpPresetGroup">
-                                                <button type="button" class="chip-btn active" data-tps="100,0,0">100%
-                                                    TP1</button>
-                                                <button type="button" class="chip-btn" data-tps="50,50,0">50/50</button>
-                                                <button type="button" class="chip-btn"
-                                                    data-tps="50,30,20">50/30/20</button>
-                                                <button type="button" class="chip-btn"
-                                                    data-tps="33.3,33.3,33.4">33/33/34</button>
-                                            </div>
-                                            <span class="alloc-tag ok" id="tpAllocTag">100% alloc</span>
-                                        </div>
-                                    </div>
-                                    <div class="multi-grid">
-                                        <div class="card-box" id="tp1Box">
-                                            <div class="card-box-head">
-                                                <div style="display:flex; align-items:center; gap:4px;"><span>TP1</span>
-                                                    <div class="weight-wrap"><input type="number" id="tp1Weight"
-                                                            value="100" min="0" max="100" step="5"><span>%</span></div>
-                                                </div><span id="tp1Rr">1:—</span>
-                                            </div>
-                                            <div class="input-row"><span class="prefix">$</span><input type="number"
-                                                    id="tp1Price" placeholder="0.7585" step="any" inputmode="decimal">
-                                            </div>
-                                        </div>
-                                        <div class="card-box inactive" id="tp2Box">
-                                            <div class="card-box-head">
-                                                <div style="display:flex; align-items:center; gap:4px;"><span>TP2</span>
-                                                    <div class="weight-wrap"><input type="number" id="tp2Weight"
-                                                            value="0" min="0" max="100" step="5"><span>%</span></div>
-                                                </div><span id="tp2Rr">1:—</span>
-                                            </div>
-                                            <div class="input-row"><span class="prefix">$</span><input type="number"
-                                                    id="tp2Price" placeholder="106.00" step="any" inputmode="decimal">
-                                            </div>
-                                        </div>
-                                        <div class="card-box inactive" id="tp3Box">
-                                            <div class="card-box-head">
-                                                <div style="display:flex; align-items:center; gap:4px;"><span>TP3</span>
-                                                    <div class="weight-wrap"><input type="number" id="tp3Weight"
-                                                            value="0" min="0" max="100" step="5"><span>%</span></div>
-                                                </div><span id="tp3Rr">1:—</span>
-                                            </div>
-                                            <div class="input-row"><span class="prefix">$</span><input type="number"
-                                                    id="tp3Price" placeholder="110.00" step="any" inputmode="decimal">
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div id="percentFields" class="field full hidden">
-                                <label>Stop-Loss Distance <span class="hint">from entry</span></label>
-                                <div class="slider-row">
-                                    <input type="range" id="slPctSlider" min="0.1" max="20" step="0.1" value="2.0">
-                                    <div class="precise-input"><input type="number" id="slPct" min="0.01" max="50"
-                                            step="0.01" value="2.00" inputmode="decimal"><span class="suffix">%</span>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="field full">
-                                <div class="fee-bar">
-                                    <label><input type="checkbox" id="includeFees" checked> Deduct Round-Trip Exchange
-                                        Fees (0.05% Taker × 2)</label>
-                                    <span id="feeSummary" style="color:var(--calc-muted)">Est. Cost: $0.00</span>
-                                </div>
-                            </div>
+                        <div class="flex items-center surface-card border rounded-lg p-1 gap-1" id="modeGroup">
+                            <button type="button"
+                                class="calc-pill active px-3 py-1.5 rounded-md text-xs font-semibold mono transition"
+                                data-mode="price">Price Mode</button>
+                            <button type="button"
+                                class="calc-pill px-3 py-1.5 rounded-md text-xs font-semibold mono transition"
+                                data-mode="percent">% Distance</button>
                         </div>
                     </div>
 
-                    <div class="perforation"></div>
+                    <div class="p-5 space-y-5">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <!-- Capital -->
+                            <div class="space-y-2">
+                                <div class="flex items-center justify-between">
+                                    <label for="capital"
+                                        class="text-xs font-semibold uppercase tracking-wider text-muted mono">Trading
+                                        Capital</label>
+                                    <span id="capitalWords"
+                                        class="text-xs font-semibold mono px-2 py-0.5 rounded bg-blue-500/15 text-blue-400">₹15k</span>
+                                </div>
+                                <div class="flex flex-wrap gap-1.5" id="capitalChips">
+                                    <button type="button"
+                                        class="calc-chip px-2 py-1 rounded border surface-border text-xs mono"
+                                        data-cap="10000">10K</button>
+                                    <button type="button"
+                                        class="calc-chip active px-2 py-1 rounded border surface-border text-xs mono"
+                                        data-cap="15000">15K</button>
+                                    <button type="button"
+                                        class="calc-chip px-2 py-1 rounded border surface-border text-xs mono"
+                                        data-cap="50000">50K</button>
+                                    <button type="button"
+                                        class="calc-chip px-2 py-1 rounded border surface-border text-xs mono"
+                                        data-cap="100000">1L</button>
+                                    <button type="button"
+                                        class="calc-chip px-2 py-1 rounded border surface-border text-xs mono"
+                                        data-cap="200000">2L</button>
+                                    <button type="button"
+                                        class="calc-chip px-2 py-1 rounded border surface-border text-xs mono"
+                                        data-cap="500000">5L</button>
+                                    <button type="button"
+                                        class="calc-chip px-2 py-1 rounded border surface-border text-xs mono"
+                                        data-cap="1000000">10L</button>
+                                </div>
+                                <div
+                                    class="flex items-center surface-bg border surface-border rounded-lg px-3 py-2 focus-within:border-blue-500">
+                                    <span class="text-muted mono mr-2">₹</span>
+                                    <input type="text" id="capital" placeholder="15,000" inputmode="numeric"
+                                        class="w-full bg-transparent outline-none mono font-semibold text-base" />
+                                </div>
+                            </div>
 
-                    <div class="stub">
-                        <div class="stub-head">
-                            <h3>Order Sizing &amp; Yield</h3>
-                            <div class="stamp ok" id="stamp">Sized</div>
+                            <!-- Exchange Rate -->
+                            <div class="space-y-2">
+                                <div class="flex items-center justify-between">
+                                    <span
+                                        class="text-xs font-semibold uppercase tracking-wider text-muted mono">Exchange
+                                        Rate</span>
+                                    <span class="text-xs text-muted">₹ per $1</span>
+                                </div>
+                                <div class="flex flex-wrap gap-1.5" id="rateToggle">
+                                    <button type="button"
+                                        class="calc-chip px-2 py-1 rounded border surface-border text-xs mono"
+                                        data-rate="85">₹85</button>
+                                    <button type="button"
+                                        class="calc-chip px-2 py-1 rounded border surface-border text-xs mono"
+                                        data-rate="90">₹90</button>
+                                    <button type="button"
+                                        class="calc-chip active px-2 py-1 rounded border surface-border text-xs mono"
+                                        data-rate="102">₹102</button>
+                                    <button type="button"
+                                        class="calc-chip px-2 py-1 rounded border surface-border text-xs mono"
+                                        data-rate="106">₹106</button>
+                                    <button type="button"
+                                        class="calc-chip px-2 py-1 rounded border surface-border text-xs mono"
+                                        data-rate="custom">Custom</button>
+                                </div>
+                                <div id="customRateRow"
+                                    class="hidden flex items-center surface-bg border surface-border rounded-lg px-3 py-2 focus-within:border-blue-500">
+                                    <span class="text-muted mono mr-2">₹</span>
+                                    <input type="number" id="customRate" placeholder="104.5" min="0" step="0.01"
+                                        inputmode="decimal"
+                                        class="w-full bg-transparent outline-none mono font-semibold text-base" />
+                                    <span class="text-xs text-muted mono ml-2">/ $1</span>
+                                </div>
+                            </div>
                         </div>
 
-                        <div class="results-grid">
-                            <div class="result-card primary full-width">
-                                <div class="rc-label">Total Position Size</div>
-                                <div class="rc-value" id="posUsd">$0.00</div>
-                                <div class="rc-sub" id="posInr">₹0</div>
+                        <!-- Risk Per Trade -->
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-semibold uppercase tracking-wider text-muted mono">Risk Per
+                                    Trade</span>
+                                <span id="riskPctLabel" class="text-xs font-semibold mono text-blue-400">1.00%</span>
                             </div>
-                            <div class="result-card">
-                                <div class="rc-label">Net Max Risk</div>
-                                <div class="rc-value" id="riskInr">₹0</div>
-                                <div class="rc-sub" id="riskUsd">$0.00</div>
+                            <div class="flex flex-wrap gap-1.5" id="riskChips">
+                                <button type="button"
+                                    class="calc-chip px-2.5 py-1 rounded border surface-border text-xs mono"
+                                    data-risk="0.5">0.5% (Alt+1)</button>
+                                <button type="button"
+                                    class="calc-chip px-2.5 py-1 rounded border surface-border text-xs mono"
+                                    data-risk="0.9">0.9% (Alt+2)</button>
+                                <button type="button"
+                                    class="calc-chip active px-2.5 py-1 rounded border surface-border text-xs mono"
+                                    data-risk="1.0">1.0% (Alt+3)</button>
+                                <button type="button"
+                                    class="calc-chip px-2.5 py-1 rounded border surface-border text-xs mono"
+                                    data-risk="1.4">1.4% (Alt+4)</button>
+                                <button type="button"
+                                    class="calc-chip px-2.5 py-1 rounded border surface-border text-xs mono"
+                                    data-risk="1.9">1.90%</button>
+                                <button type="button"
+                                    class="calc-chip px-2.5 py-1 rounded border surface-border text-xs mono"
+                                    data-risk="2.0">2.0%</button>
                             </div>
-                            <div class="result-card">
-                                <div class="rc-label">Total Quantity</div>
-                                <div class="rc-value" id="qtyVal">—</div>
-                                <div class="rc-sub" id="qtySub">Avg Entry: $—</div>
+                            <input type="range" id="riskPct" min="0.1" max="10" step="0.05" value="1.0"
+                                class="w-full accent-blue-500" />
+                        </div>
+
+                        <!-- Price Mode Fields -->
+                        <div id="priceFields" class="space-y-5">
+                            <div class="space-y-2.5">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <span class="text-xs font-semibold uppercase tracking-wider text-muted mono">Entry
+                                        Strategy</span>
+                                    <div class="flex flex-wrap items-center gap-1.5">
+                                        <div class="flex flex-wrap gap-1" id="entryPresetGroup">
+                                            <button type="button"
+                                                class="calc-chip active px-2 py-0.5 rounded border surface-border text-[11px] mono"
+                                                data-strat="100,0,0">100% Single</button>
+                                            <button type="button"
+                                                class="calc-chip px-2 py-0.5 rounded border surface-border text-[11px] mono"
+                                                data-strat="50,50,0">50/50</button>
+                                            <button type="button"
+                                                class="calc-chip px-2 py-0.5 rounded border surface-border text-[11px] mono"
+                                                data-strat="40,60,0">40/60</button>
+                                            <button type="button"
+                                                class="calc-chip px-2 py-0.5 rounded border surface-border text-[11px] mono"
+                                                data-strat="33.3,33.3,33.4">33/33/34</button>
+                                        </div>
+                                        <span id="entryAllocTag"
+                                            class="px-2 py-0.5 rounded text-[11px] font-semibold mono bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">100%
+                                            alloc</span>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                    <div id="entry1Box"
+                                        class="surface-bg border surface-border rounded-xl p-3 space-y-2">
+                                        <div class="flex items-center justify-between text-xs mono">
+                                            <span class="font-semibold text-blue-400">E1 <input type="number"
+                                                    id="entry1Weight" value="100" min="0" max="100" step="5"
+                                                    class="w-11 surface-card border surface-border rounded px-1 py-0.5 text-right text-xs" />%</span>
+                                            <span id="entry1SubTag" class="text-muted">100%</span>
+                                        </div>
+                                        <div class="flex items-center border-b surface-border pb-1"><span
+                                                class="text-muted mono mr-1.5">$</span><input type="number"
+                                                id="entry1Price" placeholder="0.7388" step="any" inputmode="decimal"
+                                                class="w-full bg-transparent outline-none mono font-semibold text-sm" />
+                                        </div>
+                                        <div class="text-[11px] mono font-semibold truncate" id="entry1Pos">Size: $0.00
+                                            (₹0)</div>
+                                        <div class="text-[10px] mono text-muted truncate" id="entry1Units">Qty: — units
+                                        </div>
+                                    </div>
+
+                                    <div id="entry2Box"
+                                        class="surface-bg border surface-border rounded-xl p-3 space-y-2 opacity-50">
+                                        <div class="flex items-center justify-between text-xs mono">
+                                            <span class="font-semibold text-blue-400">E2 <input type="number"
+                                                    id="entry2Weight" value="0" min="0" max="100" step="5"
+                                                    class="w-11 surface-card border surface-border rounded px-1 py-0.5 text-right text-xs" />%</span>
+                                            <span id="entry2SubTag" class="text-muted">Off</span>
+                                        </div>
+                                        <div class="flex items-center border-b surface-border pb-1"><span
+                                                class="text-muted mono mr-1.5">$</span><input type="number"
+                                                id="entry2Price" placeholder="0.7320" step="any" inputmode="decimal"
+                                                class="w-full bg-transparent outline-none mono font-semibold text-sm" />
+                                        </div>
+                                        <div class="text-[11px] mono font-semibold truncate" id="entry2Pos">Size: $0.00
+                                            (₹0)</div>
+                                        <div class="text-[10px] mono text-muted truncate" id="entry2Units">Qty: — units
+                                        </div>
+                                    </div>
+
+                                    <div id="entry3Box"
+                                        class="surface-bg border surface-border rounded-xl p-3 space-y-2 opacity-50">
+                                        <div class="flex items-center justify-between text-xs mono">
+                                            <span class="font-semibold text-blue-400">E3 <input type="number"
+                                                    id="entry3Weight" value="0" min="0" max="100" step="5"
+                                                    class="w-11 surface-card border surface-border rounded px-1 py-0.5 text-right text-xs" />%</span>
+                                            <span id="entry3SubTag" class="text-muted">Off</span>
+                                        </div>
+                                        <div class="flex items-center border-b surface-border pb-1"><span
+                                                class="text-muted mono mr-1.5">$</span><input type="number"
+                                                id="entry3Price" placeholder="0.7290" step="any" inputmode="decimal"
+                                                class="w-full bg-transparent outline-none mono font-semibold text-sm" />
+                                        </div>
+                                        <div class="text-[11px] mono font-semibold truncate" id="entry3Pos">Size: $0.00
+                                            (₹0)</div>
+                                        <div class="text-[10px] mono text-muted truncate" id="entry3Units">Qty: — units
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
-                            <div class="result-card">
-                                <div class="rc-label">Blended R:R (Net)</div>
-                                <div class="rc-value" id="rrVal">1 : —</div>
-                                <div class="rc-sub" id="beSub">Break-Even: $—</div>
+
+                            <!-- Stop Loss -->
+                            <div class="space-y-1.5">
+                                <div class="flex items-center justify-between">
+                                    <label for="stopPrice"
+                                        class="text-xs font-semibold uppercase tracking-wider text-rose-400 mono">Shared
+                                        Stop-Loss Price</label>
+                                    <span class="text-xs text-muted">Invalidation for all entries</span>
+                                </div>
+                                <div
+                                    class="flex items-center surface-bg border surface-border rounded-lg px-3 py-2 focus-within:border-rose-500">
+                                    <span class="text-muted mono mr-2">$</span>
+                                    <input type="number" id="stopPrice" placeholder="0.7280" step="any"
+                                        inputmode="decimal"
+                                        class="w-full bg-transparent outline-none mono font-semibold text-base" />
+                                </div>
                             </div>
-                            <div class="result-card">
-                                <div class="rc-label">Est. Net Profit</div>
-                                <div class="rc-value" id="profitVal">$0.00</div>
-                                <div class="rc-sub" id="profitInr">₹0</div>
-                            </div>
-                            <div class="result-card" id="levCard">
-                                <div class="rc-label">Capital Utilization</div>
-                                <div class="rc-value" id="posPct">0%</div>
-                                <div class="rc-sub" id="leverageNote">no leverage needed</div>
-                            </div>
-                            <div class="result-card" id="maxSafeLevCard">
-                                <div class="rc-label">Max Safe Leverage</div>
-                                <div class="rc-value" id="maxSafeLevVal">—</div>
-                                <div class="rc-sub" id="maxSafeLevSub">capped at 60× w/ buffer</div>
+
+                            <!-- Take Profits -->
+                            <div class="space-y-2.5">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <span
+                                        class="text-xs font-semibold uppercase tracking-wider text-muted mono">Take-Profit
+                                        Targets</span>
+                                    <div class="flex flex-wrap items-center gap-1.5">
+                                        <div class="flex flex-wrap gap-1" id="tpPresetGroup">
+                                            <button type="button"
+                                                class="calc-chip active px-2 py-0.5 rounded border surface-border text-[11px] mono"
+                                                data-tps="100,0,0">100% TP1</button>
+                                            <button type="button"
+                                                class="calc-chip px-2 py-0.5 rounded border surface-border text-[11px] mono"
+                                                data-tps="50,50,0">50/50</button>
+                                            <button type="button"
+                                                class="calc-chip px-2 py-0.5 rounded border surface-border text-[11px] mono"
+                                                data-tps="50,30,20">50/30/20</button>
+                                            <button type="button"
+                                                class="calc-chip px-2 py-0.5 rounded border surface-border text-[11px] mono"
+                                                data-tps="33.3,33.3,33.4">33/33/34</button>
+                                        </div>
+                                        <span id="tpAllocTag"
+                                            class="px-2 py-0.5 rounded text-[11px] font-semibold mono bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">100%
+                                            alloc</span>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                    <div id="tp1Box" class="surface-bg border surface-border rounded-xl p-3 space-y-2">
+                                        <div class="flex items-center justify-between text-xs mono">
+                                            <span class="font-semibold text-emerald-400">TP1 <input type="number"
+                                                    id="tp1Weight" value="100" min="0" max="100" step="5"
+                                                    class="w-11 surface-card border surface-border rounded px-1 py-0.5 text-right text-xs" />%</span>
+                                            <span id="tp1Rr" class="text-muted">1:—</span>
+                                        </div>
+                                        <div class="flex items-center border-b surface-border pb-1"><span
+                                                class="text-muted mono mr-1.5">$</span><input type="number"
+                                                id="tp1Price" placeholder="0.7585" step="any" inputmode="decimal"
+                                                class="w-full bg-transparent outline-none mono font-semibold text-sm" />
+                                        </div>
+                                    </div>
+                                    <div id="tp2Box"
+                                        class="surface-bg border surface-border rounded-xl p-3 space-y-2 opacity-50">
+                                        <div class="flex items-center justify-between text-xs mono">
+                                            <span class="font-semibold text-emerald-400">TP2 <input type="number"
+                                                    id="tp2Weight" value="0" min="0" max="100" step="5"
+                                                    class="w-11 surface-card border surface-border rounded px-1 py-0.5 text-right text-xs" />%</span>
+                                            <span id="tp2Rr" class="text-muted">1:—</span>
+                                        </div>
+                                        <div class="flex items-center border-b surface-border pb-1"><span
+                                                class="text-muted mono mr-1.5">$</span><input type="number"
+                                                id="tp2Price" placeholder="106.00" step="any" inputmode="decimal"
+                                                class="w-full bg-transparent outline-none mono font-semibold text-sm" />
+                                        </div>
+                                    </div>
+                                    <div id="tp3Box"
+                                        class="surface-bg border surface-border rounded-xl p-3 space-y-2 opacity-50">
+                                        <div class="flex items-center justify-between text-xs mono">
+                                            <span class="font-semibold text-emerald-400">TP3 <input type="number"
+                                                    id="tp3Weight" value="0" min="0" max="100" step="5"
+                                                    class="w-11 surface-card border surface-border rounded px-1 py-0.5 text-right text-xs" />%</span>
+                                            <span id="tp3Rr" class="text-muted">1:—</span>
+                                        </div>
+                                        <div class="flex items-center border-b surface-border pb-1"><span
+                                                class="text-muted mono mr-1.5">$</span><input type="number"
+                                                id="tp3Price" placeholder="110.00" step="any" inputmode="decimal"
+                                                class="w-full bg-transparent outline-none mono font-semibold text-sm" />
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
 
-                        <div class="gauge-wrap">
-                            <div class="gauge-label">Risk Budget</div>
-                            <div class="gauge-track">
-                                <div class="gauge-fill" id="gaugeFill"></div>
+                        <!-- % Distance Mode -->
+                        <div id="percentFields" class="hidden space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-semibold uppercase tracking-wider text-muted mono">Stop-Loss
+                                    Distance</span>
+                                <div class="flex items-center gap-1 mono text-sm font-bold">
+                                    <input type="number" id="slPct" min="0.01" max="50" step="0.01" value="2.00"
+                                        inputmode="decimal"
+                                        class="w-16 surface-bg border surface-border rounded px-2 py-1 text-right" />
+                                    <span class="text-muted">%</span>
+                                </div>
                             </div>
-                            <div class="gauge-label" id="gaugeText">1.00%</div>
+                            <input type="range" id="slPctSlider" min="0.1" max="20" step="0.1" value="2.0"
+                                class="w-full accent-blue-500" />
                         </div>
 
-                        <div>
-                            <div class="footnote" id="footnote" style="margin-bottom: 12px;">SL: 0.00% · Rate: ₹102/$1
-                            </div>
-                            <div class="actions-row">
-                                <button type="button" class="btn-copy" id="btnCopy">📋 Copy Ticket Summary
-                                    (Alt+C)</button>
-                            </div>
+                        <!-- Fees -->
+                        <div
+                            class="surface-bg border surface-border rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs mono">
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="checkbox" id="includeFees" checked class="accent-blue-500" />
+                                <span>Deduct Round-Trip Exchange Fees (0.05% Taker × 2)</span>
+                            </label>
+                            <span id="feeSummary" class="text-muted">Est. Cost: $0.00</span>
                         </div>
                     </div>
                 </div>
 
-                <div class="scalp-panel">
-                    <div class="scalp-head">
-                        <h3>Scalp Stop-Loss Ladder (0.1% – 5.0%)</h3>
-                        <div class="scalp-meta" id="scalpLadderMeta">Cap: ₹15,000 · Risk: 1.00% (₹150 / $1.47) · Rate:
-                            ₹102/$1</div>
+                <!-- Output Stub Column -->
+                <div class="lg:col-span-5 surface-card border rounded-2xl p-5 flex flex-col justify-between gap-5">
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between border-b surface-border pb-3">
+                            <h3 class="text-base font-semibold">Order Sizing &amp; Yield</h3>
+                            <span id="stamp"
+                                class="px-2.5 py-0.5 rounded border border-emerald-500/40 bg-emerald-500/15 text-emerald-400 text-[11px] font-bold uppercase mono">Sized</span>
+                        </div>
+
+                        <div class="rounded-xl bg-blue-600 text-white p-4 shadow-lg shadow-blue-900/20">
+                            <p class="text-[11px] uppercase tracking-wider opacity-80 mono">Total Position Size</p>
+                            <p id="posUsd" class="text-3xl font-bold mono mt-1">$0.00</p>
+                            <p id="posInr" class="text-sm opacity-90 mono mt-0.5">₹0</p>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div class="surface-bg border surface-border rounded-xl p-3.5">
+                                <p class="text-[10px] uppercase tracking-wider text-muted mono">Net Max Risk</p>
+                                <p id="riskInr" class="text-lg font-bold mono mt-1">₹0</p>
+                                <p id="riskUsd" class="text-xs text-muted mono">$0.00</p>
+                            </div>
+                            <div class="surface-bg border surface-border rounded-xl p-3.5">
+                                <p class="text-[10px] uppercase tracking-wider text-muted mono">Total Quantity</p>
+                                <p id="qtyVal" class="text-lg font-bold mono mt-1">—</p>
+                                <p id="qtySub" class="text-xs text-muted mono">Avg Entry: $—</p>
+                            </div>
+                            <div class="surface-bg border surface-border rounded-xl p-3.5">
+                                <p class="text-[10px] uppercase tracking-wider text-muted mono">Blended R:R (Net)</p>
+                                <p id="rrVal" class="text-lg font-bold mono mt-1">1 : —</p>
+                                <p id="beSub" class="text-xs text-muted mono">Break-Even: $—</p>
+                            </div>
+                            <div class="surface-bg border surface-border rounded-xl p-3.5">
+                                <p class="text-[10px] uppercase tracking-wider text-muted mono">Est. Net Profit</p>
+                                <p id="profitVal" class="text-lg font-bold mono mt-1 text-emerald-500">$0.00</p>
+                                <p id="profitInr" class="text-xs text-muted mono">₹0</p>
+                            </div>
+                            <div id="levCard" class="surface-bg border surface-border rounded-xl p-3.5">
+                                <p class="text-[10px] uppercase tracking-wider text-muted mono">Capital Utilization</p>
+                                <p id="posPct" class="text-lg font-bold mono mt-1">0%</p>
+                                <p id="leverageNote" class="text-xs text-muted mono">no leverage needed</p>
+                            </div>
+                            <div id="maxSafeLevCard" class="surface-bg border surface-border rounded-xl p-3.5">
+                                <p class="text-[10px] uppercase tracking-wider text-muted mono">Max Safe Leverage</p>
+                                <p id="maxSafeLevVal" class="text-lg font-bold mono mt-1">—</p>
+                                <p id="maxSafeLevSub" class="text-xs text-muted mono">capped at 60× w/ buffer</p>
+                            </div>
+                        </div>
+
+                        <div class="surface-bg border surface-border rounded-xl px-4 py-3 flex items-center gap-3">
+                            <span class="text-xs text-muted mono whitespace-nowrap">Risk Budget</span>
+                            <div class="flex-1 h-2 rounded-full bg-slate-700/30 overflow-hidden">
+                                <div id="gaugeFill" class="h-full bg-emerald-500 transition-all duration-300"
+                                    style="width:20%"></div>
+                            </div>
+                            <span id="gaugeText" class="text-xs font-semibold mono">1.00%</span>
+                        </div>
                     </div>
-                    <div class="table-wrap">
-                        <table class="scalp-table">
-                            <thead>
-                                <tr>
-                                    <th>SL %</th>
-                                    <th>Risk (INR)</th>
-                                    <th>Risk (USD)</th>
-                                    <th>Position Size (INR)</th>
-                                    <th>Position Size (USD)</th>
-                                    <th>Capital Lev</th>
-                                </tr>
-                            </thead>
-                            <tbody id="scalpLadderBody"></tbody>
-                        </table>
+
+                    <div class="space-y-3 pt-2 border-t surface-border">
+                        <p id="footnote" class="text-xs text-muted mono">Blended SL: 0.00% · Rate: ₹102/$1</p>
+                        <button type="button" id="btnCopy"
+                            class="w-full py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold mono transition">
+                            📋 Copy Ticket Summary (Alt+C)
+                        </button>
                     </div>
                 </div>
             </div>
 
-            <div class="hotkey-legend">
-                <span><kbd>Alt</kbd>+<kbd>L</kbd> Long</span>
-                <span><kbd>Alt</kbd>+<kbd>S</kbd> Short</span>
-                <span><kbd>Alt</kbd>+<kbd>1-4</kbd> Risk Presets</span>
-                <span><kbd>Alt</kbd>+<kbd>C</kbd> Copy Ticket</span>
+            <!-- Scalp Stop-Loss Ladder -->
+            <div class="surface-card border rounded-2xl p-5 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b surface-border pb-3">
+                    <h3 class="text-base font-semibold">Scalp Stop-Loss Ladder (0.1% – 5.0%)</h3>
+                    <span id="scalpLadderMeta" class="text-xs text-muted mono">Cap: ₹15,000 · Risk: 1.00% (₹150 / $1.47)
+                        · Rate: ₹102/$1</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-xs mono text-left">
+                        <thead class="surface-bg border-b surface-border text-muted uppercase">
+                            <tr>
+                                <th class="px-3 py-2">SL %</th>
+                                <th class="px-3 py-2">Risk (INR)</th>
+                                <th class="px-3 py-2">Risk (USD)</th>
+                                <th class="px-3 py-2">Position Size (INR)</th>
+                                <th class="px-3 py-2">Position Size (USD)</th>
+                                <th class="px-3 py-2">Capital Lev</th>
+                            </tr>
+                        </thead>
+                        <tbody id="scalpLadderBody" class="divide-y surface-border"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Forex Session Timing Table (from screenshot) -->
+            <div class="surface-card border rounded-2xl p-5 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b surface-border pb-3">
+                    <div>
+                        <div class="flex items-center gap-2.5 flex-wrap">
+                            <h3 class="text-base font-semibold">Forex Session Timing</h3>
+                            <span id="activeSessionBadge"
+                                class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold mono bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">IST
+                                Live</span>
+                        </div>
+                        <p class="text-xs text-muted mt-0.5">Summer &amp; Winter session windows in IST — click any
+                            dropdown to adjust or add a custom session[cite: 3].</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <input id="sessionSearchInput" type="text" placeholder="Filter session..."
+                            class="surface-bg border surface-border rounded-lg px-3 py-1.5 text-xs focus:outline-none focus:border-blue-500" />
+                        <button id="addSessionBtn" type="button"
+                            class="px-3 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-xs font-semibold transition">+
+                            New</button>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left">
+                        <thead class="surface-bg border-b surface-border text-xs text-muted">
+                            <tr>
+                                <th class="px-4 py-3 font-medium">Forex Session</th>
+                                <th class="px-4 py-3 font-medium">Summer Timing Start</th>
+                                <th class="px-4 py-3 font-medium">Summer Timing End</th>
+                                <th class="px-4 py-3 font-medium">Winter Timing Start</th>
+                                <th class="px-4 py-3 font-medium">Winter Timing End</th>
+                            </tr>
+                        </thead>
+                        <tbody id="forexSessionsBody" class="divide-y surface-border"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap justify-center gap-4 text-xs text-muted mono">
+                <span><kbd class="px-1.5 py-0.5 rounded surface-card border">Alt</kbd>+<kbd
+                        class="px-1.5 py-0.5 rounded surface-card border">L</kbd> Long</span>
+                <span><kbd class="px-1.5 py-0.5 rounded surface-card border">Alt</kbd>+<kbd
+                        class="px-1.5 py-0.5 rounded surface-card border">S</kbd> Short</span>
+                <span><kbd class="px-1.5 py-0.5 rounded surface-card border">Alt</kbd>+<kbd
+                        class="px-1.5 py-0.5 rounded surface-card border">1-4</kbd> Risk Presets</span>
+                <span><kbd class="px-1.5 py-0.5 rounded surface-card border">Alt</kbd>+<kbd
+                        class="px-1.5 py-0.5 rounded surface-card border">C</kbd> Copy Ticket</span>
             </div>
         </section>
 
@@ -1852,7 +1210,6 @@
             };
         }
 
-        // Tab Navigation
         document.querySelectorAll('.tab-btn').forEach(btn => {
             btn.addEventListener('click', () => {
                 document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -1874,7 +1231,6 @@
             });
         });
 
-        // Dashboard
         function renderDashboard() {
             const closed = trades.filter(t => t.status !== 'Open');
             const open = trades.filter(t => t.status === 'Open');
@@ -1908,7 +1264,7 @@
 
             const netEl = document.getElementById('kpi-net-pnl');
             netEl.textContent = fmtMoney(netPnl);
-            netEl.className = `text-2xl font-bold mt-1 ${netPnl >= 0 ? 'text-emerald-500' : 'text-rose-500'}`;
+            netEl.className = `text-2xl font-bold mt-1 mono ${netPnl >= 0 ? 'text-emerald-500' : 'text-rose-500'}`;
             document.getElementById('kpi-total-trades').textContent = `${closed.length} closed trades`;
             document.getElementById('kpi-win-rate').textContent = `${winRate.toFixed(1)}%`;
             document.getElementById('kpi-win-loss-count').textContent = `${wins.length}W / ${losses.length}L / ${bes.length}BE`;
@@ -2007,22 +1363,18 @@
         const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
         const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
-        document.querySelectorAll('.cal-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                document.querySelectorAll('.cal-btn').forEach(b => b.classList.remove('active'));
-                btn.classList.add('active');
-                calView = btn.dataset.calView;
-                document.getElementById('quarterSelector').classList.toggle('hidden', calView !== 'quarterly');
-                renderCalendar();
-            });
-        });
+        document.querySelectorAll('.cal-btn').forEach(btn => btn.addEventListener('click', () => {
+            document.querySelectorAll('.cal-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            calView = btn.dataset.calView;
+            document.getElementById('quarterSelector').classList.toggle('hidden', calView !== 'quarterly');
+            renderCalendar();
+        }));
 
-        document.querySelectorAll('.q-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                calDate = new Date(calDate.getFullYear(), Number(btn.dataset.q) * 3, 1);
-                renderCalendar();
-            });
-        });
+        document.querySelectorAll('.q-btn').forEach(btn => btn.addEventListener('click', () => {
+            calDate = new Date(calDate.getFullYear(), Number(btn.dataset.q) * 3, 1);
+            renderCalendar();
+        }));
 
         document.getElementById('calPrevBtn').addEventListener('click', () => {
             if (calView === 'monthly') calDate.setMonth(calDate.getMonth() - 1);
@@ -2054,10 +1406,10 @@
             const wins = closed.filter(t => Number(t.pnl) > 0).length;
             const wr = closed.length ? (wins / closed.length * 100).toFixed(1) : '0.0';
             document.getElementById('calendarSummaryCard').innerHTML = `
-        <div class="surface-card border rounded-xl p-4"><p class="text-xs text-muted">Period Net PnL</p><p class="text-xl font-bold mt-1 ${net >= 0 ? 'text-emerald-500' : 'text-rose-500'}">${fmtMoney(net)}</p></div>
-        <div class="surface-card border rounded-xl p-4"><p class="text-xs text-muted">Closed Trades</p><p class="text-xl font-bold mt-1">${closed.length}</p></div>
-        <div class="surface-card border rounded-xl p-4"><p class="text-xs text-muted">Win Rate</p><p class="text-xl font-bold mt-1">${wr}%</p></div>
-        <div class="surface-card border rounded-xl p-4"><p class="text-xs text-muted">Open Trades</p><p class="text-xl font-bold mt-1 text-amber-500">${list.filter(t => t.status === 'Open').length}</p></div>
+        <div class="surface-card border rounded-xl p-4"><p class="text-xs text-muted">Period Net PnL</p><p class="text-xl font-bold mt-1 mono ${net >= 0 ? 'text-emerald-500' : 'text-rose-500'}">${fmtMoney(net)}</p></div>
+        <div class="surface-card border rounded-xl p-4"><p class="text-xs text-muted">Closed Trades</p><p class="text-xl font-bold mt-1 mono">${closed.length}</p></div>
+        <div class="surface-card border rounded-xl p-4"><p class="text-xs text-muted">Win Rate</p><p class="text-xl font-bold mt-1 mono">${wr}%</p></div>
+        <div class="surface-card border rounded-xl p-4"><p class="text-xs text-muted">Open Trades</p><p class="text-xl font-bold mt-1 mono text-amber-500">${list.filter(t => t.status === 'Open').length}</p></div>
       `;
         }
 
@@ -2084,7 +1436,7 @@
                     const mTrades = trades.filter(t => t.date.startsWith(pfx) && t.status !== 'Open');
                     const mPnl = mTrades.reduce((s, t) => s + Number(t.pnl || 0), 0);
                     const cls = mTrades.length === 0 ? 'surface-border' : (mPnl >= 0 ? 'border-emerald-500/40 bg-emerald-500/5' : 'border-rose-500/40 bg-rose-500/5');
-                    return `<button onclick="calDate=new Date(${y},${idx},1);document.querySelector('[data-cal-view=monthly]').click();" class="text-left p-4 rounded-xl border ${cls} hover:border-blue-500 transition"><div class="flex justify-between items-center"><span class="font-semibold">${name}</span><span class="text-xs text-muted">${mTrades.length} tr</span></div><p class="text-lg font-bold mt-2 ${mTrades.length === 0 ? 'text-muted' : (mPnl >= 0 ? 'text-emerald-500' : 'text-rose-500')}">${mTrades.length ? fmtMoney(mPnl) : `${sym()}0.00`}</p></button>`;
+                    return `<button onclick="calDate=new Date(${y},${idx},1);document.querySelector('[data-cal-view=monthly]').click();" class="text-left p-4 rounded-xl border ${cls} hover:border-blue-500 transition"><div class="flex justify-between items-center"><span class="font-semibold">${name}</span><span class="text-xs text-muted">${mTrades.length} tr</span></div><p class="text-lg font-bold mt-2 mono ${mTrades.length === 0 ? 'text-muted' : (mPnl >= 0 ? 'text-emerald-500' : 'text-rose-500')}">${mTrades.length ? fmtMoney(mPnl) : `${sym()}0.00`}</p></button>`;
                 }).join('') + `</div>`;
             }
         }
@@ -2098,7 +1450,7 @@
                 const info = dayMap[key];
                 let bg = 'surface-bg surface-border text-muted';
                 if (info) bg = info.pnl > 0 ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-400' : info.pnl < 0 ? 'bg-rose-500/15 border-rose-500/40 text-rose-400' : 'bg-amber-500/10 border-amber-500/30 text-amber-400';
-                html += `<button onclick="openDayModal('${key}')" class="${compact ? 'h-12 text-[10px]' : 'h-20 p-1.5 text-xs'} rounded-lg border ${bg} flex flex-col justify-between text-left hover:border-blue-400 transition"><span class="font-medium">${d}</span>${info ? `<span class="font-semibold truncate w-full">${compact ? (info.pnl >= 0 ? '+' : '-') : fmtMoney(info.pnl)}</span>` : ''}</button>`;
+                html += `<button onclick="openDayModal('${key}')" class="${compact ? 'h-12 text-[10px]' : 'h-20 p-1.5 text-xs'} rounded-lg border ${bg} flex flex-col justify-between text-left hover:border-blue-400 transition"><span class="font-medium">${d}</span>${info ? `<span class="font-semibold truncate w-full mono">${compact ? (info.pnl >= 0 ? '+' : '-') : fmtMoney(info.pnl)}</span>` : ''}</button>`;
             }
             return html + `</div>`;
         }
@@ -2110,7 +1462,7 @@
             document.getElementById('dayModalContent').innerHTML = dayTrades.map(t => `
         <div class="p-3.5 rounded-xl surface-bg border surface-border flex flex-wrap justify-between items-center gap-3">
           <div><div class="flex items-center gap-2"><strong>${t.ticker}</strong><span class="text-xs text-muted">${t.side} ${t.leverage || 1}x</span>${statusBadge(t.status)}</div><p class="text-xs text-muted mt-1">${t.notes || 'No notes'}</p></div>
-          <div class="text-right"><p class="font-bold ${t.pnl >= 0 ? 'text-emerald-500' : 'text-rose-500'}">${t.status === 'Open' ? 'Open' : fmtMoney(t.pnl)}</p>${t.image ? `<button onclick="openLightbox('${t.image}')" class="text-xs text-blue-400 hover:underline mt-1">View Chart</button>` : ''}</div>
+          <div class="text-right"><p class="font-bold mono ${t.pnl >= 0 ? 'text-emerald-500' : 'text-rose-500'}">${t.status === 'Open' ? 'Open' : fmtMoney(t.pnl)}</p>${t.image ? `<button onclick="openLightbox('${t.image}')" class="text-xs text-blue-400 hover:underline mt-1">View Chart</button>` : ''}</div>
         </div>
       `).join('');
             document.getElementById('dayModal').classList.remove('hidden');
@@ -2134,13 +1486,13 @@
                     : `<span class="text-muted text-xs">—</span>`;
                 return `
           <tr class="hover:opacity-95 transition">
-            <td class="px-4 py-3 whitespace-nowrap">${t.date}</td>
+            <td class="px-4 py-3 whitespace-nowrap mono">${t.date}</td>
             <td class="px-4 py-3"><div class="font-semibold">${t.ticker}</div><div class="text-[11px] text-muted">${t.market}</div></td>
-            <td class="px-4 py-3"><span class="${t.side === 'Long' ? 'text-emerald-500' : 'text-rose-500'} font-medium">${t.side}</span><span class="text-xs text-muted ml-1">${t.leverage || 1}x</span></td>
+            <td class="px-4 py-3"><span class="${t.side === 'Long' ? 'text-emerald-500' : 'text-rose-500'} font-medium">${t.side}</span><span class="text-xs text-muted ml-1 mono">${t.leverage || 1}x</span></td>
             <td class="px-4 py-3">${statusBadge(t.status)}</td>
-            <td class="px-4 py-3 text-xs text-muted"><div>In: ${t.entry ?? '-'}</div><div>Out: ${t.exit ?? '-'}</div></td>
-            <td class="px-4 py-3 text-xs"><div class="text-rose-400">SL: ${t.sl ?? '-'}</div><div class="text-emerald-400">T: ${t.t1 ?? '-'} / ${t.t2 ?? '-'} / ${t.t3 ?? '-'}</div></td>
-            <td class="px-4 py-3 text-right font-semibold whitespace-nowrap ${t.status === 'Open' ? 'text-amber-500' : (t.pnl >= 0 ? 'text-emerald-500' : 'text-rose-500')}">${t.status === 'Open' ? 'Open' : fmtMoney(Number(t.pnl || 0))}</td>
+            <td class="px-4 py-3 text-xs text-muted mono"><div>In: ${t.entry ?? '-'}</div><div>Out: ${t.exit ?? '-'}</div></td>
+            <td class="px-4 py-3 text-xs mono"><div class="text-rose-400">SL: ${t.sl ?? '-'}</div><div class="text-emerald-400">T: ${t.t1 ?? '-'} / ${t.t2 ?? '-'} / ${t.t3 ?? '-'}</div></td>
+            <td class="px-4 py-3 text-right font-semibold whitespace-nowrap mono ${t.status === 'Open' ? 'text-amber-500' : (t.pnl >= 0 ? 'text-emerald-500' : 'text-rose-500')}">${t.status === 'Open' ? 'Open' : fmtMoney(Number(t.pnl || 0))}</td>
             <td class="px-4 py-3 text-center">${thumbHtml}</td>
             <td class="px-4 py-3 text-right whitespace-nowrap space-x-2"><button onclick="editTrade('${t.id}')" class="text-xs text-muted hover:opacity-100">Edit</button><button onclick="deleteTrade('${t.id}')" class="text-xs text-rose-400 hover:text-rose-300">Delete</button></td>
           </tr>
@@ -2306,23 +1658,23 @@
         applyTheme(localStorage.getItem(THEME_KEY) || 'dark');
     </script>
 
-    <!-- ==================== ORDER TICKET CALCULATOR LOGIC ==================== -->
+    <!-- ==================== ORDER TICKET CALCULATOR & FOREX SESSIONS ==================== -->
     <script>
         (function () {
             const capitalEl = document.getElementById('capital');
             const capitalWordsEl = document.getElementById('capitalWords');
-            const capitalChips = document.querySelectorAll('#capitalChips .chip-btn');
+            const capitalChips = document.querySelectorAll('#capitalChips .calc-chip');
             const riskPctEl = document.getElementById('riskPct');
             const riskPctLabel = document.getElementById('riskPctLabel');
-            const riskChips = document.querySelectorAll('#riskChips .chip-btn');
+            const riskChips = document.querySelectorAll('#riskChips .calc-chip');
             const customRateRow = document.getElementById('customRateRow');
             const customRateEl = document.getElementById('customRate');
-            const rateButtons = document.querySelectorAll('#rateToggle .chip-btn');
-            const dirButtons = document.querySelectorAll('#dirGroup .pill-btn');
-            const modeButtons = document.querySelectorAll('#modeGroup .pill-btn');
+            const rateButtons = document.querySelectorAll('#rateToggle .calc-chip');
+            const dirButtons = document.querySelectorAll('#dirGroup .calc-pill');
+            const modeButtons = document.querySelectorAll('#modeGroup .calc-pill');
             const priceFields = document.getElementById('priceFields');
             const percentFields = document.getElementById('percentFields');
-            const entryPresetBtns = document.querySelectorAll('#entryPresetGroup .chip-btn');
+            const entryPresetBtns = document.querySelectorAll('#entryPresetGroup .calc-chip');
             const entryAllocTag = document.getElementById('entryAllocTag');
             const entry1PriceEl = document.getElementById('entry1Price');
             const entry2PriceEl = document.getElementById('entry2Price');
@@ -2352,7 +1704,7 @@
             const tp1Box = document.getElementById('tp1Box');
             const tp2Box = document.getElementById('tp2Box');
             const tp3Box = document.getElementById('tp3Box');
-            const tpPresetBtns = document.querySelectorAll('#tpPresetGroup .chip-btn');
+            const tpPresetBtns = document.querySelectorAll('#tpPresetGroup .calc-chip');
             const tpAllocTag = document.getElementById('tpAllocTag');
             const includeFeesEl = document.getElementById('includeFees');
             const slPctEl = document.getElementById('slPct');
@@ -2394,7 +1746,7 @@
                     const posInr = sl > 0 ? baseRiskInr / (sl / 100) : 0;
                     const posUsd = rate > 0 ? posInr / rate : 0;
                     const lev = capital > 0 ? posInr / capital : 0;
-                    return `<tr><td><strong>${sl.toFixed(sl < 1 ? 2 : 1)}%</strong></td><td>${fmtInr(baseRiskInr)}</td><td>${fmtUsd(baseRiskUsd)}</td><td class="pos-highlight">${fmtInr(posInr)}</td><td class="pos-highlight">${fmtUsd(posUsd)}</td><td>${lev.toFixed(2)}×</td></tr>`;
+                    return `<tr><td class="px-3 py-2 font-semibold">${sl.toFixed(sl < 1 ? 2 : 1)}%</td><td class="px-3 py-2">${fmtInr(baseRiskInr)}</td><td class="px-3 py-2">${fmtUsd(baseRiskUsd)}</td><td class="px-3 py-2 font-semibold text-emerald-400">${fmtInr(posInr)}</td><td class="px-3 py-2 font-semibold text-emerald-400">${fmtUsd(posUsd)}</td><td class="px-3 py-2">${lev.toFixed(2)}×</td></tr>`;
                 }).join('');
             }
 
@@ -2500,15 +1852,15 @@
                 const totalEntryWeight = ew1 + ew2 + ew3;
 
                 entryAllocTag.textContent = `${Math.round(totalEntryWeight)}% alloc`;
-                entryAllocTag.className = Math.abs(totalEntryWeight - 100) > 0.5 ? 'alloc-tag warn' : 'alloc-tag ok';
-                entry1Box.classList.toggle('inactive', ew1 <= 0); entry2Box.classList.toggle('inactive', ew2 <= 0); entry3Box.classList.toggle('inactive', ew3 <= 0);
+                entryAllocTag.className = Math.abs(totalEntryWeight - 100) > 0.5 ? 'px-2 py-0.5 rounded text-[11px] font-semibold mono bg-rose-500/15 text-rose-400 border border-rose-500/30' : 'px-2 py-0.5 rounded text-[11px] font-semibold mono bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
+                entry1Box.classList.toggle('opacity-50', ew1 <= 0); entry2Box.classList.toggle('opacity-50', ew2 <= 0); entry3Box.classList.toggle('opacity-50', ew3 <= 0);
                 entry1SubTag.textContent = ew1 > 0 ? `${ew1}%` : 'Off'; entry2SubTag.textContent = ew2 > 0 ? `${ew2}%` : 'Off'; entry3SubTag.textContent = ew3 > 0 ? `${ew3}%` : 'Off';
 
                 const tw1 = Math.max(0, parseFloat(tp1WeightEl.value) || 0), tw2 = Math.max(0, parseFloat(tp2WeightEl.value) || 0), tw3 = Math.max(0, parseFloat(tp3WeightEl.value) || 0);
                 const totalTpWeight = tw1 + tw2 + tw3;
                 tpAllocTag.textContent = `${Math.round(totalTpWeight)}% alloc`;
-                tpAllocTag.className = Math.abs(totalTpWeight - 100) > 0.5 ? 'alloc-tag warn' : 'alloc-tag ok';
-                tp1Box.classList.toggle('inactive', tw1 <= 0); tp2Box.classList.toggle('inactive', tw2 <= 0); tp3Box.classList.toggle('inactive', tw3 <= 0);
+                tpAllocTag.className = Math.abs(totalTpWeight - 100) > 0.5 ? 'px-2 py-0.5 rounded text-[11px] font-semibold mono bg-rose-500/15 text-rose-400 border border-rose-500/30' : 'px-2 py-0.5 rounded text-[11px] font-semibold mono bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
+                tp1Box.classList.toggle('opacity-50', tw1 <= 0); tp2Box.classList.toggle('opacity-50', tw2 <= 0); tp3Box.classList.toggle('opacity-50', tw3 <= 0);
 
                 let totalUnits = 0, totalPositionUsd = 0, blendedEntry = 0, effectiveSlPct = 0;
                 const entries = [
@@ -2521,10 +1873,9 @@
                     if (stop > 0) {
                         entries.forEach(leg => {
                             if (leg.weight > 0 && leg.price > 0) {
-                                if (currentDirection === 'LONG' && leg.price <= stop) {
-                                    isValidTrade = false; validationMsg = `${leg.id} must be above SL`; leg.unitsEl.textContent = 'Qty: Invalid'; leg.posEl.textContent = 'Size: $0.00 (₹0)';
-                                } else if (currentDirection === 'SHORT' && leg.price >= stop) {
-                                    isValidTrade = false; validationMsg = `${leg.id} must be below SL`; leg.unitsEl.textContent = 'Qty: Invalid'; leg.posEl.textContent = 'Size: $0.00 (₹0)';
+                                if ((currentDirection === 'LONG' && leg.price <= stop) || (currentDirection === 'SHORT' && leg.price >= stop)) {
+                                    isValidTrade = false; validationMsg = currentDirection === 'LONG' ? `${leg.id} must be above SL` : `${leg.id} must be below SL`;
+                                    leg.unitsEl.textContent = 'Qty: Invalid'; leg.posEl.textContent = 'Size: $0.00 (₹0)';
                                 } else {
                                     const slDist = Math.abs(leg.price - stop);
                                     const legRiskUsd = riskAmountUsd * (leg.weight / 100);
@@ -2542,7 +1893,7 @@
                     } else { entries.forEach(l => { l.unitsEl.textContent = 'Qty: — units'; l.posEl.textContent = 'Size: $0.00 (₹0)'; }); }
                 } else {
                     effectiveSlPct = parseFloat(slPctEl.value) || 0;
-                    if (effectiveSlPct > 0) { totalPositionUsd = rate > 0 ? (riskAmountInr / (effectiveSlPct / 100)) / rate : 0; }
+                    if (effectiveSlPct > 0) totalPositionUsd = rate > 0 ? (riskAmountInr / (effectiveSlPct / 100)) / rate : 0;
                 }
 
                 const positionInr = totalPositionUsd * rate;
@@ -2599,8 +1950,8 @@
 
                 posPctEl.textContent = posPctOfCapital >= 10 ? posPctOfCapital.toFixed(1) + '%' : posPctOfCapital.toFixed(2) + '%';
                 const leverageNote = document.getElementById('leverageNote');
-                if (posPctOfCapital > 100) { leverageNote.textContent = `${effectiveLev.toFixed(2)}× effective lev`; levCard.classList.add('alert-lev'); }
-                else { leverageNote.textContent = effectiveLev > 0 ? `${effectiveLev.toFixed(2)}× effective (spot)` : 'no leverage needed'; levCard.classList.remove('alert-lev'); }
+                if (posPctOfCapital > 100) { leverageNote.textContent = `${effectiveLev.toFixed(2)}× effective lev`; levCard.classList.add('border-rose-500'); }
+                else { leverageNote.textContent = effectiveLev > 0 ? `${effectiveLev.toFixed(2)}× effective (spot)` : 'no leverage needed'; levCard.classList.remove('border-rose-500'); }
 
                 if (maxSafeLev > 0 && isValidTrade) { maxSafeLevVal.textContent = `≤ ${maxSafeLev}×`; maxSafeLevSub.textContent = `Buffer ~${liqBufferPct.toFixed(2)}% (cap 60×)`; }
                 else { maxSafeLevVal.textContent = '—'; maxSafeLevSub.textContent = 'set stop-loss'; }
@@ -2608,15 +1959,24 @@
                 gaugeFill.style.width = Math.min((riskPct / 5) * 100, 100) + '%';
                 gaugeText.textContent = riskPct.toFixed(2) + '%';
 
-                if (!isValidTrade) { stamp.className = 'stamp warn show'; stamp.textContent = 'Invalid Setup'; statusTag.textContent = validationMsg; statusTag.style.color = 'var(--red)'; statusTag.style.borderColor = 'var(--red)'; }
-                else if (effectiveLev > maxSafeLev && maxSafeLev > 0) { gaugeFill.classList.add('over'); stamp.className = 'stamp warn show'; stamp.textContent = 'Overleveraged'; statusTag.textContent = 'Size exceeds safe cap'; statusTag.style.color = 'var(--red)'; statusTag.style.borderColor = 'var(--red)'; }
-                else if (riskPct > 2) { gaugeFill.classList.add('over'); stamp.className = 'stamp warn show'; stamp.textContent = 'High Risk'; statusTag.textContent = 'Risk > 2%'; statusTag.style.color = 'var(--red)'; statusTag.style.borderColor = 'var(--red)'; }
-                else { gaugeFill.classList.remove('over'); stamp.className = 'stamp ok show'; stamp.textContent = 'Sized'; statusTag.textContent = capital > 0 ? `${currentDirection} Ready` : 'Awaiting entry'; statusTag.style.color = ''; statusTag.style.borderColor = ''; }
+                if (!isValidTrade || (effectiveLev > maxSafeLev && maxSafeLev > 0) || riskPct > 2) {
+                    gaugeFill.className = 'h-full bg-rose-500 transition-all duration-300';
+                    stamp.className = 'px-2.5 py-0.5 rounded border border-rose-500/40 bg-rose-500/15 text-rose-400 text-[11px] font-bold uppercase mono';
+                    stamp.textContent = !isValidTrade ? 'Invalid Setup' : (riskPct > 2 ? 'High Risk' : 'Overleveraged');
+                    statusTag.className = 'px-3 py-1 rounded-full text-xs font-semibold mono border border-rose-500/40 bg-rose-500/15 text-rose-400';
+                    statusTag.textContent = !isValidTrade ? validationMsg : (riskPct > 2 ? 'Risk > 2%' : 'Size exceeds safe cap');
+                } else {
+                    gaugeFill.className = 'h-full bg-emerald-500 transition-all duration-300';
+                    stamp.className = 'px-2.5 py-0.5 rounded border border-emerald-500/40 bg-emerald-500/15 text-emerald-400 text-[11px] font-bold uppercase mono';
+                    stamp.textContent = 'Sized';
+                    statusTag.className = 'px-3 py-1 rounded-full text-xs font-semibold mono border border-emerald-500/40 bg-emerald-500/15 text-emerald-400';
+                    statusTag.textContent = capital > 0 ? `${currentDirection} Ready` : 'Awaiting entry';
+                }
 
-                document.getElementById('footnote').innerHTML = `Blended SL: ${effectiveSlPct.toFixed(2)}% · Rate: ₹${rate}/$1`;
+                document.getElementById('footnote').textContent = `Blended SL: ${effectiveSlPct.toFixed(2)}% · Rate: ₹${rate}/$1`;
 
                 lastCalculatedState = {
-                    direction: currentDirection, capitalInr: fmtInr(capital), riskPct: riskPct.toFixed(2),
+                    direction: currentDirection, riskPct: riskPct.toFixed(2),
                     riskInr: fmtInr(riskAmountInr + (feeCostUsd * rate)), riskUsd: fmtUsd(riskAmountUsd + feeCostUsd),
                     totalPosUsd: fmtUsd(totalPositionUsd), totalPosInr: fmtInr(positionInr),
                     totalUnits: totalUnits > 0 ? (totalUnits >= 100 ? totalUnits.toFixed(2) : totalUnits.toFixed(4)) : null,
@@ -2657,11 +2017,103 @@
 
             [entry1PriceEl, entry2PriceEl, entry3PriceEl, entry1WeightEl, entry2WeightEl, entry3WeightEl, stopPriceEl, tp1PriceEl, tp2PriceEl, tp3PriceEl, tp1WeightEl, tp2WeightEl, tp3WeightEl, includeFeesEl].forEach(el => el.addEventListener('input', calculate));
 
+            // ==================== FOREX SESSION TIMING ====================
+            const SESSIONS_KEY = 'alphalog_forex_sessions_v1';
+            const TIME_OPTIONS = [
+                '5:30 AM', '6:30 AM', '7:30 AM', '8:30 AM', '9:30 AM', '10:30 AM', '11:30 AM',
+                '12:30 PM', '1:30 PM', '2:30 PM', '3:30 PM', '4:30 PM', '5:30 PM', '6:30 PM', '7:30 PM', '8:30 PM', '9:30 PM'
+            ];
+            const DEFAULT_SESSIONS = [
+                { id: 'asian', name: 'Asian Session', summerStart: '5:30 AM', summerEnd: '9:30 AM', winterStart: '6:30 AM', winterEnd: '10:30 AM' },
+                { id: 'london', name: 'London Session', summerStart: '11:30 AM', summerEnd: '2:30 PM', winterStart: '12:30 PM', winterEnd: '3:30 PM' },
+                { id: 'ny', name: 'New-York Session', summerStart: '4:30 PM', summerEnd: '7:30 PM', winterStart: '5:30 PM', winterEnd: '8:30 PM' }
+            ];
+
+            let sessions = loadSessions();
+            function loadSessions() {
+                try {
+                    const raw = localStorage.getItem(SESSIONS_KEY);
+                    return raw ? JSON.parse(raw) : [...DEFAULT_SESSIONS];
+                } catch { return [...DEFAULT_SESSIONS]; }
+            }
+            function saveSessions() { localStorage.setItem(SESSIONS_KEY, JSON.stringify(sessions)); }
+
+            function timeSelect(id, field, currentVal) {
+                const opts = TIME_OPTIONS.includes(currentVal) ? TIME_OPTIONS : [currentVal, ...TIME_OPTIONS];
+                return `<select onchange="updateSessionTime('${id}','${field}',this.value)" class="surface-bg border surface-border rounded-lg px-2.5 py-1.5 text-xs mono">
+          ${opts.map(t => `<option value="${t}" ${t === currentVal ? 'selected' : ''}>${t}</option>`).join('')}
+        </select>`;
+            }
+
+            window.updateSessionTime = (id, field, value) => {
+                const s = sessions.find(x => x.id === id);
+                if (s) { s[field] = value; saveSessions(); }
+            };
+
+            function toMinutes(str) {
+                const m = /^(\d{1,2}):(\d{2})\s*(AM|PM)$/i.exec(String(str || '').trim());
+                if (!m) return -1;
+                let h = parseInt(m[1], 10) % 12;
+                if (m[3].toUpperCase() === 'PM') h += 12;
+                return h * 60 + parseInt(m[2], 10);
+            }
+
+            function renderSessions() {
+                const q = (document.getElementById('sessionSearchInput').value || '').toLowerCase();
+                const filtered = sessions.filter(s => s.name.toLowerCase().includes(q));
+
+                const now = new Date();
+                const istStr = now.toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: true });
+                const istParts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(now);
+                const nowMin = Number(istParts.find(p => p.type === 'hour').value) * 60 + Number(istParts.find(p => p.type === 'minute').value);
+
+                const activeNames = sessions.filter(s => {
+                    const pairs = [[s.summerStart, s.summerEnd], [s.winterStart, s.winterEnd]];
+                    return pairs.some(([a, b]) => {
+                        const sm = toMinutes(a), em = toMinutes(b);
+                        return sm >= 0 && em >= 0 && (sm <= em ? (nowMin >= sm && nowMin <= em) : (nowMin >= sm || nowMin <= em));
+                    });
+                }).map(s => s.name.replace(' Session', ''));
+
+                document.getElementById('activeSessionBadge').textContent = activeNames.length
+                    ? `IST ${istStr} · Active: ${activeNames.join(', ')}`
+                    : `IST ${istStr} · Off-Session`;
+
+                const tbody = document.getElementById('forexSessionsBody');
+                tbody.innerHTML = filtered.length ? filtered.map(s => `
+          <tr class="hover:opacity-95 transition">
+            <td class="px-4 py-3 font-medium">${s.name}</td>
+            <td class="px-4 py-3">${timeSelect(s.id, 'summerStart', s.summerStart)}</td>
+            <td class="px-4 py-3">${timeSelect(s.id, 'summerEnd', s.summerEnd)}</td>
+            <td class="px-4 py-3">${timeSelect(s.id, 'winterStart', s.winterStart)}</td>
+            <td class="px-4 py-3">${timeSelect(s.id, 'winterEnd', s.winterEnd)}</td>
+          </tr>
+        `).join('') : `<tr><td colspan="5" class="px-4 py-6 text-center text-muted">No matching sessions.</td></tr>`;
+            }
+
+            document.getElementById('sessionSearchInput').addEventListener('input', renderSessions);
+            document.getElementById('addSessionBtn').addEventListener('click', () => {
+                const name = prompt('Forex session name (e.g. Sydney Session):');
+                if (!name || !name.trim()) return;
+                sessions.push({
+                    id: 'sess_' + Date.now(),
+                    name: name.trim(),
+                    summerStart: '5:30 AM',
+                    summerEnd: '9:30 AM',
+                    winterStart: '6:30 AM',
+                    winterEnd: '10:30 AM'
+                });
+                saveSessions();
+                renderSessions();
+            });
+
             capitalEl.value = '15,000';
             capitalWordsEl.textContent = formatIndianWords(15000);
             entry1PriceEl.value = 0.7388; entry2PriceEl.value = 0.7320; entry3PriceEl.value = 0.7290;
             stopPriceEl.value = 0.7280; tp1PriceEl.value = 0.7585;
             calculate();
+            renderSessions();
+            setInterval(renderSessions, 60000);
         })();
     </script>
 </body>
